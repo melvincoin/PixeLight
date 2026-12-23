@@ -1,10 +1,18 @@
-name: Android checks
+name: PixeLight Android
 
 on:
-  pull_request:
   push:
-    branches: [main]
+    branches: [main, feature/pixelight-foundation]
+    paths: ['app/**', 'core/**', 'gradle/**', '*.gradle.kts', 'gradle.properties', 'gradlew*', 'scripts/**', '.github/workflows/android.yml']
+  pull_request:
+    branches: [main, feature/pixelight-foundation]
+    paths: ['app/**', 'core/**', 'gradle/**', '*.gradle.kts', 'gradle.properties', 'gradlew*', 'scripts/**', '.github/workflows/android.yml']
   workflow_dispatch:
+    inputs:
+      unsigned_release:
+        description: Bouw ook de unsigned release-APK
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -12,8 +20,11 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-java@dd06d9cba3e5552c54d9f8ea23572deb30010f7c # v6.0.0
         with:
           distribution: temurin
@@ -21,17 +32,48 @@ jobs:
       - uses: android-actions/setup-android@40fd30fb8d7440372e1316f5d1809ec01dcd3699 # v4.0.1
         with:
           packages: platform-tools
-      - name: Install Android platform
-        run: sdkmanager --channel=3 'platforms;android-37.0' 'build-tools;36.1.0'
+      - run: sdkmanager --channel=3 'platforms;android-37.0' 'build-tools;36.1.0'
       - uses: gradle/actions/setup-gradle@9c971963bec38e04b3d30dcc455b5382be2fdbfb # v6.3.0
-      - name: Test, build, and lint
-        run: ./gradlew --no-daemon :app:testDebugUnitTest :app:build :app:lint
-      - name: Build standalone helper
-        run: ./scripts/build-helper.sh
-      - name: Verify optimized privileged entry points
+      - name: Compileren, testen en lint
+        run: ./gradlew --no-daemon :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+      - name: Testtotalen rapporteren
+        if: always()
         run: |
-          release_apk=$(find app/build/outputs/apk/release -maxdepth 1 -name '*.apk' -print -quit)
-          test -n "$release_apk"
-          "$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" dex packages "$release_apk" > "$RUNNER_TEMP/dex-packages.txt"
-          grep -q 'com.hilight.core.AdbHelper' "$RUNNER_TEMP/dex-packages.txt"
-          grep -q 'com.hilight.studio.HiLightUserService' "$RUNNER_TEMP/dex-packages.txt"
+          python3 - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          reports = [ET.parse(path).getroot() for path in
+                     Path("app/build/test-results/testDebugUnitTest").glob("TEST-*.xml")]
+          if reports:
+              totals = {key: sum(int(report.get(key, 0)) for report in reports)
+                        for key in ("tests", "failures", "errors", "skipped")}
+              failed = totals["failures"] + totals["errors"]
+              passed = totals["tests"] - failed - totals["skipped"]
+              print(f'{passed} geslaagd, {failed} mislukt, {totals["skipped"]} overgeslagen.')
+          PY
+      - name: Zelfstandige ADB-helper bouwen
+        run: ./scripts/build-helper.sh
+      - name: Manifest en APK verifiëren
+        id: debug
+        run: |
+          apk=app/build/outputs/apk/debug/app-debug.apk
+          python3 scripts/verify-apk.py "$apk" app/build/intermediates/merged_manifests/debug/processDebugManifest/AndroidManifest.xml
+          version=$(sed -n 's/^pixelight.versionName=//p' gradle.properties)
+          echo "artifact=PixeLight-$version-debug" >> "$GITHUB_OUTPUT"
+          cp "$apk" "PixeLight-$version-debug.apk"
+      - uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          name: ${{ steps.debug.outputs.artifact }}
+          path: ${{ steps.debug.outputs.artifact }}.apk
+          if-no-files-found: error
+      - name: Optionele unsigned release bouwen en verifiëren
+        if: github.event_name == 'workflow_dispatch' && inputs.unsigned_release
+        run: |
+          ./gradlew --no-daemon -Ppixelight.unsigned=true :app:assembleRelease
+          python3 scripts/verify-apk.py --unsigned app/build/outputs/apk/release/app-release-unsigned.apk app/build/intermediates/merged_manifests/release/processReleaseManifest/AndroidManifest.xml
+      - uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        if: github.event_name == 'workflow_dispatch' && inputs.unsigned_release
+        with:
+          name: PixeLight-unsigned-release
+          path: app/build/outputs/apk/release/app-release-unsigned.apk
+          if-no-files-found: error
