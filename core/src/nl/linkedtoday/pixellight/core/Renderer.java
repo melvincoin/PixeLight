@@ -211,6 +211,24 @@ public final class Renderer {
                 break;
             }
 
+            case "spin": {
+                double position = (t % speed) * (double) n / speed;
+                for (int i = 0; i < n; i++) {
+                    double wave = Math.cos(4 * Math.PI * (i - position) / n);
+                    out[i] = scale(palette[0], Math.pow((wave + 1) / 2, 3));
+                }
+                break;
+            }
+
+            case "twinkle": {
+                double phase = (t % speed) * 2 * Math.PI / speed;
+                for (int i = 0; i < n; i++) {
+                    double wave = Math.cos(phase * (1 + i % 3) + i * 2.4);
+                    out[i] = scale(palette[0], Math.pow((wave + 1) / 2, 5));
+                }
+                break;
+            }
+
             case "glitch": {
                 for (int i = 0; i < n; i++) {
                     int seed = (i * 3 + 1) * 7;
