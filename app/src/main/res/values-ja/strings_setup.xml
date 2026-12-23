@@ -51,9 +51,9 @@
 
     <!-- Conditions that enable a glow are distinct from conditions that pause output. -->
     <!-- "When HiLight can glow" -->
-    <string name="setup_glow_conditions_title">HiLight が点灯できる条件</string>
+    <string name="setup_glow_conditions_title">PixeLight が点灯できる条件</string>
     <!-- "When HiLight should pause" -->
-    <string name="setup_pause_conditions_title">HiLight を一時停止する条件</string>
+    <string name="setup_pause_conditions_title">PixeLight を一時停止する条件</string>
     <!-- "Only while the screen is off" -->
     <string name="setup_screen_off_only">画面消灯時のみ</string>
     <!-- "Only while the phone is face down" -->
@@ -128,7 +128,7 @@
     <string name="shizuku_error_too_old">Shizuku のバージョンが古すぎます。v12 以降が必要です</string>
     <!-- "The renderer did not match this app. Restart Shizuku and try again." -->
     <string name="shizuku_error_renderer_incompatible">レンダラーがこのアプリと一致しないため、Shizuku を再起動してください。</string>
-    <string name="shizuku_error_not_attached">Shizuku が HiLight を受け付けなかったため、アプリを再起動してください。</string>
+    <string name="shizuku_error_not_attached">Shizuku が PixeLight を受け付けなかったため、アプリを再起動してください。</string>
     <!-- "Could not reach Shizuku." -->
     <string name="shizuku_unreachable">Shizuku に接続できませんでした。</string>
     <!-- "Retry" -->
@@ -221,11 +221,11 @@
     <!-- "Posting in %1$ds…" -->
     <string name="setup_test_countdown">あと%1$d秒で送信…</string>
     <!-- "HiLight is off. Turn it on before posting a test notification." -->
-    <string name="setup_test_blocked_hilight_off">先に HiLight をオンにしてください。</string>
+    <string name="setup_test_blocked_hilight_off">先に PixeLight をオンにしてください。</string>
     <!-- "Self test" -->
     <string name="setup_selftest_channel">セルフテスト</string>
     <!-- "HiLight self test" -->
-    <string name="setup_selftest_title">HiLight セルフテスト</string>
+    <string name="setup_selftest_title">PixeLight セルフテスト</string>
     <!-- "If a rule exists for this app, the LEDs just fired" -->
     <string name="setup_selftest_body">このアプリのルールがあれば、今 LED が点灯しました</string>
 
@@ -240,7 +240,7 @@
     <string name="setup_led_cleanup_retry_pending">クリーンアップを再試行中…</string>
     <!-- "Sends three black-only cleanup passes. It does not flash colors or confirm that the
          physical LED switched off. Available only while HiLight is off and the renderer is idle." -->
-    <string name="setup_led_cleanup_retry_body">HiLight がオフのときに黒のみの消去を 3 回送ります。</string>
+    <string name="setup_led_cleanup_retry_body">PixeLight がオフのときに黒のみの消去を 3 回送ります。</string>
     <!-- "Reconnect Shizuku, restart the ADB helper, or start the root renderer to enable cleanup." -->
     <string name="setup_led_cleanup_renderer_unavailable">クリーンアップを有効にするには、Shizuku に再接続するか、ADB ヘルパーを再起動するか、root レンダラーを起動してください。</string>
 
@@ -255,9 +255,9 @@
     <string name="setup_root_title">権限付きアクセス</string>
     <string name="setup_root_available">Root 利用可能</string>
     <string name="setup_root_active">Root 動作中</string>
-    <string name="setup_root_available_body">HiLight をオンにして、root のリクエストを許可してください。</string>
+    <string name="setup_root_available_body">PixeLight をオンにして、root のリクエストを許可してください。</string>
     <string name="setup_root_requesting_body">Root 管理アプリでの許可を待っています。</string>
-    <string name="setup_root_starting_body">Root アクセスで HiLight レンダラーを起動しています。</string>
+    <string name="setup_root_starting_body">Root アクセスで PixeLight レンダラーを起動しています。</string>
     <string name="setup_root_active_body">Root を直接使用しています。</string>
     <string name="setup_root_error_body">Root を起動できなかったため、再試行するか別の方法を使ってください。</string>
     <string name="setup_root_retry">Root を再試行</string>

@@ -246,9 +246,7 @@ fun AppRulesScreen(store: Store) {
             onDismiss = { picking = false },
             onPick = { app ->
                 picking = false
-                // The scope step only appears where a per-chat rule could actually fire, so the
-                // ordinary "flash for this app" rule still costs one tap for everything else.
-                if (offersConversations(store, app)) scoping = app
+                if (app.pkg != AppRule.ANY_APP) scoping = app
                 else startWholeAppRule(app)
             },
         )
@@ -394,16 +392,6 @@ fun AppRulesScreen(store: Store) {
         )
     }
 }
-
-/**
- * Should picking [app] offer the extra "one contact or chat" step?
- *
- * Never for the catch-all: a conversation rule is only ever resolved within one package, so one
- * attached to the "any app" sentinel could not match anything and would look broken instead.
- */
-private fun offersConversations(store: Store, app: InstalledApp): Boolean =
-    app.pkg != AppRule.ANY_APP &&
-        (store.conversationsFor(app.pkg).isNotEmpty() || MessagingApps.looksLikeMessaging(app.pkg))
 
 /**
  * One rule.

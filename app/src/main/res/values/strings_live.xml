@@ -10,7 +10,7 @@
     <!-- Hero card: what HiLight is doing right now. %1$s is the pattern name. -->
     <string name="live_status_unavailable">HiLight not available</string>
     <string name="live_status_testing">Testing · %1$s</string>
-    <string name="live_status_on">HiLight · %1$s</string>
+    <string name="live_status_on">PixeLight · %1$s</string>
     <string name="live_status_system">HiLight is with the system</string>
     <!-- The switch is on but no renderer is connected; tapping opens Setup. -->
     <string name="live_status_not_connected">Not connected</string>
@@ -18,7 +18,7 @@
     <!-- A guard holds the array dark. %1$s is a suppression reason (strings_common.xml). -->
     <string name="live_status_paused">Paused · %1$s</string>
     <!-- The duty-cycle guard is resting the array. -->
-    <string name="live_status_resting">HiLight · resting</string>
+    <string name="live_status_resting">PixeLight · resting</string>
 
     <!-- The line under the hero. %1$s is the model name, or "this device" on a phone HiLight has no
          drawing for. -->
@@ -71,7 +71,7 @@
     <!-- Quick Settings tile. Its label is set from the service, not taken from the manifest, because
          a tile has room for the feature name and not the full app name. tile_off is the state of the
          array rather than the name of the Off pattern, so it stays a string of its own. -->
-    <string name="tile_label">HiLight</string>
+    <string name="tile_label">PixeLight</string>
     <string name="tile_no_renderer">No renderer</string>
     <string name="tile_off">Off</string>
     <string name="tile_resting">Resting</string>

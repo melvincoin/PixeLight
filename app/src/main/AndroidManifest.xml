@@ -13,7 +13,6 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- One optional recovery notice after reboot, only for an opted-in Shizuku user. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" tools:node="remove" />
 
     <!-- Shizuku transport: the user starts Shizuku once per boot, on-device via wireless
          debugging or from adb, and approves this app in Shizuku's own dialog. -->

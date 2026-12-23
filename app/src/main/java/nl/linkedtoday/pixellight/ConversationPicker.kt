@@ -80,41 +80,6 @@ import kotlinx.coroutines.withContext
 enum class RuleScope { WHOLE_APP, ONE_CHAT }
 
 /**
- * Apps worth offering a per-chat rule for before any message from them has been seen.
- *
- * This is only a hint for the first run. Once a message has arrived the learned list answers the same
- * question far better, so an app missing from here loses nothing permanently — it simply does not get
- * the extra step until HiLight has watched it notify once. The list exists so that a brand new install
- * can still offer "one contact or chat" for WhatsApp, which is what most people came for.
- */
-object MessagingApps {
-
-    private val KNOWN = setOf(
-        "com.whatsapp",
-        "com.whatsapp.w4b",
-        "org.telegram.messenger",
-        "org.telegram.messenger.web",
-        "org.thunderdog.challegram",            // Telegram X
-        "org.thoughtcrime.securesms",           // Signal
-        "com.google.android.apps.messaging",    // Google Messages
-        "com.google.android.gm",                // Gmail: senders read as conversations too
-        "com.facebook.orca",                    // Messenger
-        "com.instagram.android",
-        "com.discord",
-        "com.Slack",
-        "com.microsoft.teams",
-        "com.snapchat.android",
-        "com.viber.voip",
-        "jp.naver.line.android",
-        "com.tencent.mm",                       // WeChat
-        "com.skype.raider",
-        "im.vector.app",                        // Element
-    )
-
-    fun looksLikeMessaging(pkg: String): Boolean = pkg in KNOWN
-}
-
-/**
  * The chat a rule already names, as HiLight last saw it, or null if it has never been seen.
  *
  * Used to decide whether a rule points at a group, which the rule itself does not record: the stored

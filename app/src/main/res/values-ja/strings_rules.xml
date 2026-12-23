@@ -30,7 +30,7 @@
     <!-- "Per-app rules" -->
     <string name="rules_section_title">アプリ別ルール</string>
     <!-- "Choose an app, then what HiLight does when it notifies you — or while it is open." -->
-    <string name="rules_intro_apps">アプリを選び、そのアプリから通知が届いたとき、またはアプリ表示中に HiLight が何をするかを設定します。</string>
+    <string name="rules_intro_apps">アプリを選び、そのアプリから通知が届いたとき、またはアプリ表示中に PixeLight が何をするかを設定します。</string>
     <!-- "Messaging apps go one step further: a colour for a single contact or chat." -->
     <string name="rules_intro_messaging">メッセージアプリではもう一歩進んで、特定の連絡先やチャットだけに色を設定できます。</string>
     <!-- "Add app rule" -->
@@ -162,7 +162,7 @@
     <!-- "One contact or chat" -->
     <string name="chat_scope_one_chat">特定の連絡先またはチャット</string>
     <!-- "A colour for them alone, chosen from the chats HiLight has seen." -->
-    <string name="chat_scope_one_chat_hint">HiLight が検出したチャットから選んだ相手だけに色を設定します。</string>
+    <string name="chat_scope_one_chat_hint">連絡先かチャットを一つ選びます。</string>
 
     <!-- The chat picker. %1$s is the app throughout. "Seen" is 検出した rather than 見た, and stays
          distinct from the setup screen's 記憶した, which is what the list does with them afterwards. -->
@@ -171,9 +171,9 @@
     <!-- "Which chat in %1$s this rule watches." -->
     <string name="chat_picker_intro">このルールが監視する %1$s のチャットを選びます。</string>
     <!-- "Chats HiLight has seen, newest first." -->
-    <string name="chat_seen_list_header">HiLight が検出したチャットを新しい順に表示しています。</string>
+    <string name="chat_seen_list_header">確認したチャットを新しい順に表示しています。</string>
     <!-- "No chats to list yet: HiLight has not seen a message from %1$s." -->
-    <string name="chat_no_chats_yet">HiLight は %1$s からのメッセージをまだ検出していないため、表示できるチャットはありません。</string>
+    <string name="chat_no_chats_yet">%1$s の確認済みチャットはありません。チャットか連絡先を選んでください。</string>
     <!-- "Group" — a pill beside a chat name, so there is no shorter form to take -->
     <string name="chat_badge_group">グループ</string>
     <!-- "Last message %1$s" -->
@@ -184,7 +184,7 @@
     <string name="chat_learn_next">次のメッセージから取得</string>
     <!-- "The surest way. The name comes from a real notification, so it is exactly what HiLight
          compares against later." -->
-    <string name="chat_learn_next_hint">最も確実で、実際の通知の名前を使います。</string>
+    <string name="chat_learn_next_hint">送信者名かチャット名を含む次の通知を待ちます。</string>
     <!-- "Pick from contacts" -->
     <string name="chat_pick_contact">連絡先から選択</string>
     <!-- "Opens the system picker, so HiLight reads only the contact you tap and never your address
@@ -218,10 +218,10 @@
     <!-- "Not listening" -->
     <string name="chat_not_listening">待機できません</string>
     <!-- "HiLight cannot watch for the next message yet." -->
-    <string name="chat_no_access_title">HiLight はまだ次のメッセージを待てません。</string>
+    <string name="chat_no_access_title">PixeLight はまだ次のメッセージを待てません。</string>
     <!-- "Without notification access HiLight sees no notifications at all, and Android withdraws that
          access on its own once an app has gone unused for a while." -->
-    <string name="chat_no_access_body">通知へのアクセスがないと、HiLight は通知を受け取れません。</string>
+    <string name="chat_no_access_body">通知へのアクセスがないと、PixeLight は通知を受け取れません。</string>
     <!-- "Open notification access" -->
     <string name="chat_open_notification_access">通知へのアクセスを開く</string>
 
@@ -270,7 +270,7 @@
 
     <!-- プライバシー アクティビティ ルール -->
     <string name="privacy_section_title">プライバシー アクティビティ</string>
-    <string name="privacy_intro">Android がマイクまたはカメラの使用中を示している間、HiLight を動作させます。</string>
+    <string name="privacy_intro">Android がマイクまたはカメラの使用中を示している間、PixeLight を動作させます。</string>
     <string name="privacy_default_summary">初期設定は 10 秒点灯、10 秒休止、最大 1 分です。</string>
     <string name="privacy_add">プライバシー アクティビティを追加</string>
     <string name="privacy_add_for_app">このアプリのプライバシー アクティビティを追加</string>
@@ -282,7 +282,7 @@
     <string name="privacy_microphone_hint">アプリが音声を録音している間に通知します。</string>
     <string name="privacy_camera_hint">アプリがカメラを使用している間に通知します。</string>
     <string name="privacy_card_summary">%1$s点灯 · %2$s休止</string>
-    <string name="privacy_observation_note">HiLight は Android のプライバシー表示を利用し、録音や映像は読み取りません。</string>
+    <string name="privacy_observation_note">PixeLight は Android のプライバシー表示を利用し、録音や映像は読み取りません。</string>
     <string name="privacy_light_time">点灯時間</string>
     <string name="privacy_allow_long_light">30 秒を超える点灯を許可</string>
     <string name="privacy_long_warn_first_title">30 秒より長く点灯しますか</string>

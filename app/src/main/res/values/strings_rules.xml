@@ -17,7 +17,7 @@
 
     <!-- The screen itself -->
     <string name="rules_section_title">Per-app rules</string>
-    <string name="rules_intro_apps">Choose an app, then what HiLight does when it notifies you — or while it is open.</string>
+    <string name="rules_intro_apps">Choose an app, then what PixeLight does when it notifies you — or while it is open.</string>
     <string name="rules_intro_messaging">Messaging apps go one step further: a colour for a single contact or chat.</string>
     <string name="rules_add">Add app rule</string>
 
@@ -87,19 +87,19 @@
     <string name="chat_scope_whole_app">All notifications from %1$s</string>
     <string name="chat_scope_whole_app_hint">Any chat, any sender.</string>
     <string name="chat_scope_one_chat">One contact or chat</string>
-    <string name="chat_scope_one_chat_hint">A colour for them alone, chosen from the chats HiLight has seen.</string>
+    <string name="chat_scope_one_chat_hint">Choose one contact or chat.</string>
 
     <!-- The chat picker. %1$s is the app throughout. -->
     <string name="chat_picker_title">Choose a chat</string>
     <string name="chat_picker_intro">Which chat in %1$s this rule watches.</string>
-    <string name="chat_seen_list_header">Chats HiLight has seen, newest first.</string>
-    <string name="chat_no_chats_yet">No chats to list yet: HiLight has not seen a message from %1$s.</string>
+    <string name="chat_seen_list_header">Chats you confirmed, newest first.</string>
+    <string name="chat_no_chats_yet">No confirmed chats from %1$s. Learn a chat or choose a contact.</string>
     <string name="chat_badge_group">Group</string>
     <string name="chat_last_message">Last message %1$s</string>
 
     <!-- The two paths that work before anything has been learned -->
     <string name="chat_learn_next">Learn the next message</string>
-    <string name="chat_learn_next_hint">Most reliable: uses the name from a real notification.</string>
+    <string name="chat_learn_next_hint">Waits for the next notification with a sender or chat name.</string>
     <string name="chat_pick_contact">Pick from contacts</string>
     <string name="chat_pick_contact_hint">Reads only the contact you tap, and misses if the app shows another name.</string>
 
@@ -118,8 +118,8 @@
          "Listening" over a listener the system has disabled is the most misleading thing this
          dialog could do, so it says the opposite plainly. -->
     <string name="chat_not_listening">Not listening</string>
-    <string name="chat_no_access_title">HiLight cannot watch for the next message yet.</string>
-    <string name="chat_no_access_body">HiLight sees no notifications without notification access.</string>
+    <string name="chat_no_access_title">PixeLight cannot watch for the next message yet.</string>
+    <string name="chat_no_access_body">PixeLight sees no notifications without notification access.</string>
     <string name="chat_open_notification_access">Open notification access</string>
 
     <!-- Told when a chat or a contact cannot be turned into a rule at all -->
@@ -165,7 +165,7 @@
 
     <!-- Privacy activity rules -->
     <string name="privacy_section_title">Privacy activity</string>
-    <string name="privacy_intro">Use HiLight while Android reports that the microphone or camera is active.</string>
+    <string name="privacy_intro">Use PixeLight while Android reports that the microphone or camera is active.</string>
     <string name="privacy_default_summary">Default: 10 s on, 10 s rest, for at most 1 minute.</string>
     <string name="privacy_add">Add privacy activity</string>
     <string name="privacy_add_for_app">Add privacy activity for this app</string>
@@ -177,7 +177,7 @@
     <string name="privacy_microphone_hint">Signals while an app is recording audio.</string>
     <string name="privacy_camera_hint">Signals while an app is using the camera.</string>
     <string name="privacy_card_summary">%1$s light · %2$s rest</string>
-    <string name="privacy_observation_note">HiLight uses Android\'s privacy indicator and never reads recordings.</string>
+    <string name="privacy_observation_note">PixeLight uses Android\'s privacy indicator and never reads recordings.</string>
     <string name="privacy_light_time">Light time</string>
     <string name="privacy_allow_long_light">Allow more than 30 seconds</string>
     <string name="privacy_long_warn_first_title">Light longer than 30 seconds?</string>

@@ -40,8 +40,8 @@
     <string name="setup_warn_long_confirm_body">Up to 5 minutes of continuous illumination will cost battery, and animations freeze lit if the phone sleeps. You can turn this back down at any time.</string>
 
     <!-- Conditions that enable a glow are distinct from conditions that pause output. -->
-    <string name="setup_glow_conditions_title">When HiLight can glow</string>
-    <string name="setup_pause_conditions_title">When HiLight should pause</string>
+    <string name="setup_glow_conditions_title">When PixeLight can glow</string>
+    <string name="setup_pause_conditions_title">When PixeLight should pause</string>
     <string name="setup_screen_off_only">Only while the screen is off</string>
     <string name="setup_face_down_only">Only while the phone is face down</string>
     <!-- Both take a 24-hour clock time, which is formatted in code because it carries no words. -->
@@ -53,7 +53,7 @@
     <string name="setup_pause_saver">Pause in Battery Saver</string>
     <string name="setup_pause_low_battery">Pause on low battery</string>
     <string name="setup_pause_below">Pause below</string>
-    <string name="setup_battery_note">Ignored while charging; Battery Saver always pauses HiLight.</string>
+    <string name="setup_battery_note">Ignored while charging; Battery Saver always pauses PixeLight.</string>
 
     <!-- Slider badge for the two percentage sliders above. -->
     <string name="setup_percent">%1$d%%</string>
@@ -88,7 +88,7 @@
     <string name="shizuku_error_dead_binder">service returned a dead binder</string>
     <string name="shizuku_error_too_old">Shizuku is too old; v12 or newer is required</string>
     <string name="shizuku_error_renderer_incompatible">The renderer didn\'t match this app, so restart Shizuku.</string>
-    <string name="shizuku_error_not_attached">Shizuku didn\'t accept HiLight, so restart the app.</string>
+    <string name="shizuku_error_not_attached">Shizuku didn\'t accept PixeLight, so restart the app.</string>
     <string name="shizuku_unreachable">Could not reach Shizuku.</string>
     <string name="shizuku_retry">Retry</string>
     <!-- Said when there is no browser to open the Shizuku listing in. -->
@@ -143,9 +143,9 @@
     <string name="setup_test_button">Post test notification</string>
     <string name="setup_test_delay_button">Post in 5 seconds</string>
     <string name="setup_test_countdown">Posting in %1$ds…</string>
-    <string name="setup_test_blocked_hilight_off">Turn HiLight on first.</string>
+    <string name="setup_test_blocked_hilight_off">Turn PixeLight on first.</string>
     <string name="setup_selftest_channel">Self test</string>
-    <string name="setup_selftest_title">HiLight self test</string>
+    <string name="setup_selftest_title">PixeLight self test</string>
     <string name="setup_selftest_body">If a rule exists for this app, the LEDs just fired</string>
 
     <!-- Privacy-safe renderer evidence for stuck-LED reports. -->
@@ -155,7 +155,7 @@
     <string name="setup_led_diagnostics_copied">LED diagnostics copied</string>
     <string name="setup_led_cleanup_retry">Retry LED cleanup</string>
     <string name="setup_led_cleanup_retry_pending">Cleanup retry in progress…</string>
-    <string name="setup_led_cleanup_retry_body">Sends three black-only passes while HiLight is off.</string>
+    <string name="setup_led_cleanup_retry_body">Sends three black-only passes while PixeLight is off.</string>
     <string name="setup_led_cleanup_renderer_unavailable">Reconnect Shizuku, restart the ADB helper, or start the root renderer to enable cleanup.</string>
 
     <!-- Session priority. The badge shows the bare number, which is formatted in code. -->
@@ -166,9 +166,9 @@
     <string name="setup_root_title">Privileged access</string>
     <string name="setup_root_available">Root available</string>
     <string name="setup_root_active">Root active</string>
-    <string name="setup_root_available_body">Turn HiLight on and approve the root request.</string>
+    <string name="setup_root_available_body">Turn PixeLight on and approve the root request.</string>
     <string name="setup_root_requesting_body">Waiting for your root manager’s approval.</string>
-    <string name="setup_root_starting_body">Starting the HiLight renderer with root access.</string>
+    <string name="setup_root_starting_body">Starting the PixeLight renderer with root access.</string>
     <string name="setup_root_active_body">Using root directly.</string>
     <string name="setup_root_error_body">Root couldn\'t start, so retry or use another method.</string>
     <string name="setup_root_retry">Retry root</string>

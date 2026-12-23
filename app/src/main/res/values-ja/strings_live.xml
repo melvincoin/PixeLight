@@ -22,7 +22,7 @@
     <!-- "Testing · %1$s" -->
     <string name="live_status_testing">テスト中 · %1$s</string>
     <!-- "HiLight · %1$s" — the product name carries the line, so nothing to translate -->
-    <string name="live_status_on">HiLight · %1$s</string>
+    <string name="live_status_on">PixeLight · %1$s</string>
     <!-- "HiLight is with the system" — the phone's own effects have the array, which is the normal
          resting state and not a fault, so the Japanese names the system as the one in control -->
     <string name="live_status_system">HiLight はシステムが制御中</string>
@@ -33,7 +33,7 @@
     <!-- "Paused · %1$s" -->
     <string name="live_status_paused">一時停止中 · %1$s</string>
     <!-- "HiLight · resting" -->
-    <string name="live_status_resting">HiLight · 休止中</string>
+    <string name="live_status_resting">PixeLight · 休止中</string>
 
     <!-- The line under the hero. %1$s is the model name, or "this device" on a phone HiLight has no
          drawing for. A space is kept after the placeholder, as in strings_main.xml. -->
@@ -117,7 +117,7 @@
          array rather than the name of the Off pattern, so it stays a string of its own — and in
          Japanese it is a different word: 消灯 for the dark array, オフ for the pattern. -->
     <!-- "HiLight" — product name -->
-    <string name="tile_label">HiLight</string>
+    <string name="tile_label">PixeLight</string>
     <!-- "No renderer" — レンダラー未接続 is eight characters and the subtitle truncates, so the
          renderer is left implied, matching main_not_connected -->
     <string name="tile_no_renderer">未接続</string>
