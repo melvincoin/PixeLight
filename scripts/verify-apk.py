@@ -96,7 +96,7 @@ def main():
         require(result.returncode == 1 and "Missing META-INF/MANIFEST.MF" in result.stderr,
                 "Expected an unsigned release APK")
     else:
-        icon = run(aapt2, "dump", "xmltree", args.apk, "--file", "res/mipmap-anydpi/ic_pixelight.xml")
+        icon = run(aapt2, "dump", "xmltree", args.apk, "--file", "res/mipmap-anydpi-v21/ic_pixelight.xml")
         require(all(f"E: {name} " in icon for name in ("adaptive-icon", "background", "foreground", "monochrome")),
                 "Missing adaptive or monochrome icon")
         print(run(signer, "verify", "--verbose", args.apk).strip())
