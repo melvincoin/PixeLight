@@ -112,8 +112,8 @@ is pushed straight in. The app's status poll reads the renderer off the main thr
 1 s; a renderer that answers late counts as unconfirmed until it answers again, so a busy engine lock
 can't freeze the app. The app first peeks at the existing user-service version so it does
 not invoke a mismatched AIDL interface. Before visible/current state replay, the current source
-requires renderer contract 1, implementation revision 9, status schema 6, clear algorithm 1, app
-version code 11, and composite Shizuku service version 1109. A mismatch may receive only a minimal
+requires renderer contract 1, implementation revision 10, status schema 6, clear algorithm 1, app
+version code 2, and composite Shizuku service version 210. A mismatch may receive only a minimal
 disabled state to hold output dark; it is removed and rebound once, and every other transport remains
 fenced until the rejected binder is confirmed disconnected. Verified running as `shell` uid 2000.
 
