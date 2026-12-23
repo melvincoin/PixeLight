@@ -1,6 +1,6 @@
 # Testen
 
-Voer de schone cyclus in [Build](BUILD.md) uit. JUnit-XML staat onder `app/build/test-results/testDebugUnitTest`. Lint schrijft `app/build/reports/lint-results-debug.html`. De APK-controle leest het samengevoegde manifest, het verpakte manifest en DEX en controleert de debughandtekening.
+Voer de schone cyclus in [Build](BUILD.md) uit. Gebruik Linux voor de volledige JVM-suite. JUnit-XML staat onder `app/build/test-results/testDebugUnitTest`. Lint schrijft `app/build/reports/lint-results-debug.html`. De APK-controle leest het samengevoegde manifest, het verpakte manifest en DEX en controleert de debughandtekening.
 
 ## Met toestemming op een Pixel 11 Pro XL
 

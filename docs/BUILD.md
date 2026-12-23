@@ -7,11 +7,13 @@ Windows PowerShell, met de standaardpaden van Android Studio:
 ```powershell
 $env:JAVA_HOME = 'C:/Program Files/Android/Android Studio/jbr'
 $env:ANDROID_HOME = "$env:LOCALAPPDATA/Android/Sdk"
-.\gradlew.bat --console=plain clean :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+.\gradlew.bat --console=plain clean :app:lintDebug :app:assembleDebug
 python scripts/verify-apk.py app/build/outputs/apk/debug/app-debug.apk app/build/intermediates/merged_manifests/debug/processDebugManifest/AndroidManifest.xml
 ```
 
-Op Linux of macOS gebruik je `./gradlew`, `python3` en dezelfde Gradle-taken. Bouw de zelfstandige ADB-helper met `./scripts/build-helper.sh`. De normale ADB-methode gebruikt de helper uit de geïnstalleerde APK.
+Voer de volledige JVM-suite uit met `./gradlew :app:testDebugUnitTest` op Linux. Een deel van de bestaande tests gebruikt POSIX-locks, symbolische links en Linux-shellsemantiek. Op Windows kan `.\gradlew.bat :app:testDebugUnitTest` daarom hostafhankelijke fouten geven. GitHub Actions draait de suite op Linux.
+
+Op Linux of macOS gebruik je `./gradlew`, `python3` en dezelfde bouwtaken. Bouw de zelfstandige ADB-helper met `./scripts/build-helper.sh`. De normale ADB-methode gebruikt de helper uit de geïnstalleerde APK.
 
 GitHub Actions controleert pushes en pull requests naar de ontwikkelbranch en voert debugtests, lint, de APK-controle en het compileren van de zelfstandige helper uit. De debug-APK staat als artifact bij de run. Dezelfde workflow heeft een handmatige optie voor een geoptimaliseerde unsigned APK. Lokaal kan dat met `./gradlew -Ppixelight.unsigned=true :app:assembleRelease`. Versienaam en -code staan in `gradle.properties`.
 
