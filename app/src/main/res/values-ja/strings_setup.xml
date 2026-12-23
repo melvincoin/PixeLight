@@ -21,7 +21,6 @@
     <string name="setup_category_connection">接続と権限</string>
     <string name="setup_category_lighting">点灯する条件</string>
     <string name="setup_category_troubleshooting">テストと診断</string>
-    <string name="setup_category_app">アプリ</string>
     <string name="setup_category_connected">準備完了</string>
     <string name="setup_category_needs_attention">要確認</string>
     <string name="setup_category_expanded">展開</string>

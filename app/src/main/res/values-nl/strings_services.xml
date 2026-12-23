@@ -1,0 +1,7 @@
+<resources>
+    <string name="service_watcher_channel_name">Achtergrondcontrole van PixeLight</string>
+    <string name="service_watcher_title">PixeLight</string>
+    <string name="service_watcher_text">Controleert apps met lichtregels</string>
+    <string name="service_watcher_text_face_down">Controleert of het scherm omlaag ligt</string>
+    <string name="service_watcher_text_both">Controleert apps met lichtregels en telefoonpositie</string>
+</resources>

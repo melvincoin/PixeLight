@@ -38,6 +38,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -77,9 +78,21 @@ data class InstalledApp(val pkg: String, val label: String, val info: Applicatio
 
 private data class RuleEditorState(val rule: AppRule, val isNew: Boolean)
 
+private val ruleSaver = androidx.compose.runtime.saveable.Saver<AppRule, String>(
+    save = { it.toPrefsJson().toString() },
+    restore = { AppRule.fromJson(org.json.JSONObject(it)) },
+)
+private val editorSaver = androidx.compose.runtime.saveable.Saver<RuleEditorState?, String>(
+    save = { it?.let { editor -> editor.rule.toPrefsJson().put("new", editor.isNew).toString() } },
+    restore = { org.json.JSONObject(it).let { obj -> RuleEditorState(AppRule.fromJson(obj), obj.getBoolean("new")) } },
+)
+
 /** "Show X for app Y" rules, plus the per-chat rules nested under the app they belong to. */
 @Composable
-fun AppRulesScreen(store: Store) {
+fun AppRulesScreen(store: Store, privacyOnly: Boolean = false) {
+    val studio = LocalStudio.current
+    var search by rememberSaveable { mutableStateOf("") }
+    var enabledOnly by rememberSaveable { mutableStateOf(false) }
     val ctx = LocalContext.current
     val resources = LocalResources.current
     val launchPreview = rememberPreviewLauncher(store)
@@ -126,7 +139,7 @@ fun AppRulesScreen(store: Store) {
     var picking by remember { mutableStateOf(false) }
     var scoping by remember { mutableStateOf<InstalledApp?>(null) }
     var pickingChatIn by remember { mutableStateOf<InstalledApp?>(null) }
-    var editing by remember { mutableStateOf<RuleEditorState?>(null) }
+    var editing by rememberSaveable(stateSaver = editorSaver) { mutableStateOf<RuleEditorState?>(null) }
     var copyingFrom by remember { mutableStateOf<AppRule?>(null) }
     var editingPrivacy by remember { mutableStateOf<PrivacyRule?>(null) }
     var choosingPrivacyActivity by remember { mutableStateOf(false) }
@@ -141,61 +154,75 @@ fun AppRulesScreen(store: Store) {
         if (draft == null) {
             Toast.makeText(ctx, R.string.rules_both_triggers_exist, Toast.LENGTH_SHORT).show()
         } else {
-            editing = RuleEditorState(draft, isNew = true)
+            editing = RuleEditorState(draft.copy(speedMs = studio.defaults.speedMs, brightness = studio.defaults.brightness, durationMs = studio.duration), isNew = true)
         }
     }
 
-    PixelCard(tone = 2) {
-        SectionTitle(stringResource(R.string.rules_section_title))
-        Caption(stringResource(R.string.rules_intro_apps))
-        Caption(stringResource(R.string.rules_intro_messaging))
-        Row {
-            TextButton(onClick = { confirmExport = true }) { Text(stringResource(R.string.rules_export)) }
-            TextButton(onClick = { importRules.launch(arrayOf("application/json", "text/plain")) }) { Text(stringResource(R.string.rules_import)) }
-        }
-        Button(onClick = { picking = true }, modifier = Modifier.fillMaxWidth()) {
-            Icon(Icons.Rounded.Add, contentDescription = null)
-            Spacer(Modifier.width(8.dp))
-            ButtonLabel(stringResource(R.string.rules_add))
-        }
-    }
-
-    // Preserve the existing cards and editors; only apps with several rules need a group header.
-    rules.groupBy { it.pkg }.forEach { (pkg, group) ->
-        key(pkg) {
-            var expanded by remember { mutableStateOf(true) }
-            if (group.size > 1) {
-                TextButton(onClick = { expanded = !expanded }, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.rules_group, ruleLabel(group.first()), group.size) + if (expanded) " ▴" else " ▾")
-                }
+    if (!privacyOnly) {
+        PixelCard(tone = 2) {
+            SectionTitle(stringResource(R.string.rules_section_title))
+            Caption(stringResource(R.string.rules_intro_apps))
+            Caption(stringResource(R.string.rules_intro_messaging))
+            androidx.compose.foundation.layout.FlowRow {
+                TextButton(onClick = { confirmExport = true }) { Text(stringResource(R.string.rules_export)) }
+                TextButton(onClick = { importRules.launch(arrayOf("application/json", "text/plain")) }) { Text(stringResource(R.string.rules_import)) }
             }
-            if (expanded) group.forEachIndexed { index, rule ->
-                key(rule.id) {
-                    Column {
-                        RuleCard(
-                            rule = rule,
-                            chat = knownConversation(rule, conversations),
-                            lastMatchedMs = lastMatch[rule.id],
-                            onToggle = { store.upsertRule(rule.copy(enabled = it)) },
-                            onEdit = { editing = RuleEditorState(rule, isNew = false) },
-                            onTest = {
-                                scope.launch {
-                                    val color = if (rule.useAppColor) AppColor.colorFor(ctx, rule.pkg) ?: rule.color else rule.color
-                                    launchPreview(rule.pattern, color, rule.speedMs, rule.brightness, rule.durationMs, look = rule.effectiveLook(color))
-                                }
-                            },
-                            onDelete = { store.removeRule(rule) },
-                        )
-                        if (group.size > 1) Row {
-                            TextButton(onClick = { store.moveRule(rule, -1) }, enabled = index > 0) { Text(stringResource(R.string.rules_move_up)) }
-                            TextButton(onClick = { store.moveRule(rule, 1) }, enabled = index < group.lastIndex) { Text(stringResource(R.string.rules_move_down)) }
+            Button(onClick = { picking = true }, modifier = Modifier.fillMaxWidth()) {
+                Icon(Icons.Rounded.Add, contentDescription = null)
+                Spacer(Modifier.width(8.dp))
+                ButtonLabel(stringResource(R.string.rules_add))
+            }
+        }
+
+        // Preserve the existing cards and editors; only apps with several rules need a group header.
+        if (rules.isNotEmpty()) {
+            OutlinedTextField(search, { search = it }, Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                label = { Text(stringResource(R.string.search_rules)) }, singleLine = true)
+            Column(Modifier.padding(horizontal = 16.dp)) {
+                ToggleRow(stringResource(R.string.enabled_only), enabledOnly) { enabledOnly = it }
+            }
+        }
+        val filtered = visibleRules(rules, search, enabledOnly)
+        if (filtered.isEmpty()) Caption(stringResource(R.string.no_rules), Modifier.padding(16.dp))
+        filtered.groupBy { it.pkg }.forEach { (pkg, group) ->
+            key(pkg) {
+                var expanded by remember { mutableStateOf(true) }
+                if (group.size > 1) {
+                    TextButton(onClick = { expanded = !expanded }, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.rules_group, ruleLabel(group.first()), group.size) + if (expanded) " ▴" else " ▾")
+                    }
+                }
+                if (expanded) group.forEachIndexed { index, rule ->
+                    key(rule.id) {
+                        Column {
+                            RuleCard(
+                                rule = rule,
+                                chat = knownConversation(rule, conversations),
+                                lastMatchedMs = lastMatch[rule.id],
+                                onToggle = { store.upsertRule(rule.copy(enabled = it)) },
+                                onEdit = { editing = RuleEditorState(rule, isNew = false) },
+                                onTest = {
+                                    scope.launch {
+                                        val color = if (rule.useAppColor) AppColor.colorFor(ctx, rule.pkg) ?: rule.color else rule.color
+                                        launchPreview(rule.pattern, color, rule.speedMs, rule.brightness, rule.durationMs, look = rule.effectiveLook(color))
+                                    }
+                                },
+                                onDelete = { store.removeRule(rule) },
+                            )
+                            TextButton(onClick = {
+                                editing = RuleEditorState(rule.copy(stableId = java.util.UUID.randomUUID().toString()), true)
+                            }) { Text(stringResource(R.string.duplicate)) }
+                            if (group.size > 1 && filtered.size == rules.size) Row {
+                                TextButton(onClick = { store.moveRule(rule, -1) }, enabled = index > 0) { Text(stringResource(R.string.rules_move_up)) }
+                                TextButton(onClick = { store.moveRule(rule, 1) }, enabled = index < group.lastIndex) { Text(stringResource(R.string.rules_move_down)) }
+                            }
                         }
                     }
                 }
             }
         }
-    }
 
+    }
     if (confirmExport) AlertDialog(
         onDismissRequest = { confirmExport = false },
         title = { Text(stringResource(R.string.rules_export)) },
@@ -228,7 +255,7 @@ fun AppRulesScreen(store: Store) {
         confirmButton = { TextButton(onClick = { backupMessage = null }) { Text(stringResource(R.string.common_close)) } },
     ) }
 
-    PrivacyRulesSection(
+    if (privacyOnly) PrivacyRulesSection(
         rules = privacyRules,
         onAdd = {
             privacyPrefilledApp = null
@@ -434,6 +461,7 @@ private fun RuleCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
+                AppIcon(InstalledApp(rule.pkg, rule.label, null))
                 if (!rule.randomColor) {
                     Box(
                         Modifier
@@ -486,6 +514,7 @@ private fun RuleCard(
                             else stringResource(R.string.rules_trigger_foreground_short),
                         )
                     )
+                    Caption(formatDuration(rule.durationMs))
                     if (rule.keyword.isNotBlank()) Caption(stringResource(R.string.rules_keyword_summary, rule.keyword))
                     if (rule.trigger == Trigger.NOTIFICATION) {
                         // "Matched", not "fired": the match is recorded even when a guard — quiet
@@ -515,6 +544,7 @@ private fun RuleCard(
             rule.pattern,
             rule.effectiveLook(shownColor),
             active = rule.enabled,
+            animate = false,
             heightDp = 34,
         )
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -633,10 +663,10 @@ fun AppPickerDialog(
 private fun AppIcon(app: InstalledApp) {
     val ctx = LocalContext.current
     val bmp by produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, app.pkg) {
-        val info = app.info ?: return@produceState
+        val info = app.info
         value = withContext(Dispatchers.IO) {
             runCatching {
-                ctx.packageManager.getApplicationIcon(info).toBitmap(80, 80).asImageBitmap()
+                (if (info == null) ctx.packageManager.getApplicationIcon(app.pkg) else ctx.packageManager.getApplicationIcon(info)).toBitmap(80, 80).asImageBitmap()
             }.getOrNull()
         }
     }
@@ -674,7 +704,7 @@ private fun RuleEditorDialog(
     onCopy: ((AppRule) -> Unit)?,
     onAddPrivacy: (() -> Unit)?,
 ) {
-    var r by remember { mutableStateOf(rule) }
+    var r by rememberSaveable(rule.id, stateSaver = ruleSaver) { mutableStateOf(rule) }
     var confirmingFaceDown by remember { mutableStateOf(false) }
     var pickingPreset by remember { mutableStateOf(false) }
     var pickingExcludedApp by remember { mutableStateOf(false) }

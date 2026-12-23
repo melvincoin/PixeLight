@@ -1,0 +1,18 @@
+<resources>
+    <string name="device_signals_title">Toestelsignalen</string>
+    <string name="device_signals_description">Voor Niet storen en oproepen is meldingstoegang nodig. Stille uren en accugrenzen blijven gelden.</string>
+    <string name="device_signals_charging">Oplaadindicator</string>
+    <string name="device_signals_gauge">Accuniveau tonen</string>
+    <string name="device_signals_gauge_description">Toont het accuniveau twee seconden op de acht leds bij aansluiten of bij het bereiken van de ingestelde grens.</string>
+    <string name="device_signals_charging_description">Toont tijdens opladen elke 15 seconden twee seconden je effect en daarna een vaste kleur als de accu vol is.</string>
+    <string name="device_signals_charging_style">Oplaadeffect</string>
+    <string name="device_signals_charging_color">Oplaadkleur</string>
+    <string name="device_signals_charging_by_level">Kleur volgt accuniveau</string>
+    <string name="device_signals_charged_color">Kleur bij volle accu</string>
+    <string name="device_signals_full_percent">Opgeladen bij %1$d%%</string>
+    <string name="device_signals_dnd">Signaal voor Niet storen</string>
+    <string name="device_signals_dnd_description">Pulseert twee seconden bij inschakelen van Niet storen.</string>
+    <string name="device_signals_calls">Signaal voor inkomende oproep</string>
+    <string name="device_signals_call_style">Oproepeffect</string>
+    <string name="device_signals_calls_description">Werkt alleen als de belapp de melding als oproep markeert.</string>
+</resources>

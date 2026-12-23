@@ -13,6 +13,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -55,28 +56,18 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 /** The always-on look: pattern, colours, timing. */
 @Composable
-fun AmbientScreen(store: Store) {
-    val ambient by store.ambient.collectAsStateWithLifecycle()
-    val enabled by store.enabled.collectAsStateWithLifecycle()
-    var editingLed by rememberSaveable { mutableIntStateOf(0) }
-
-    PresetsCard(store)
+fun AmbientScreen(store: Store, ambient: Ambient, change: (Ambient) -> Unit) {
+    var selection by rememberSaveable { mutableIntStateOf(1) }
 
     PixelCard(tone = 2) {
-        SectionTitle(stringResource(R.string.style_always_on_style))
-        LedStrip(ambient.pattern, ambient, active = enabled, heightDp = 46)
+        SectionTitle(stringResource(R.string.simulation))
+        LedStrip(ambient.pattern, ambient, active = true, heightDp = 46)
         PatternCarousel(
             selected = ambient.pattern,
             options = Pattern.entries,
-            onSelect = { store.setAmbient(ambient.copy(pattern = it)) },
+            onSelect = { change(ambient.copy(pattern = it)) },
         )
-        if (!enabled) {
-            Text(
-                stringResource(R.string.style_control_off_warning),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.error,
-            )
-        }
+        StudioControls(store, ambient, change)
     }
 
     // options morph rather than jump when the pattern changes
@@ -93,7 +84,7 @@ fun AmbientScreen(store: Store) {
                         stringResource(R.string.style_change_every),
                         ambient.randomIntervalMs.toFloat(),
                         150f..8000f,
-                        { store.setAmbient(ambient.copy(randomIntervalMs = it.toInt())) },
+                        { change(ambient.copy(randomIntervalMs = it.toInt())) },
                         typeInSeconds = true,
                     ) {
                         // shown to a tenth of a second, so dragging does not spray digits
@@ -101,23 +92,23 @@ fun AmbientScreen(store: Store) {
                         stringResource(R.string.duration_seconds_fraction, tenths.toString())
                     }
                     ToggleRow(stringResource(R.string.style_colour_per_led), ambient.randomPerLed) {
-                        store.setAmbient(ambient.copy(randomPerLed = it))
+                        change(ambient.copy(randomPerLed = it))
                     }
                     ToggleRow(stringResource(R.string.style_fade_between_colours), ambient.randomSmooth) {
-                        store.setAmbient(ambient.copy(randomSmooth = it))
+                        change(ambient.copy(randomSmooth = it))
                     }
                     PixelSlider(
                         stringResource(R.string.style_saturation),
                         ambient.randomSaturation,
                         0.2f..1f,
-                        { store.setAmbient(ambient.copy(randomSaturation = it)) },
+                        { change(ambient.copy(randomSaturation = it)) },
                     ) { stringResource(R.string.style_percent, (it * 100).toInt()) }
                 }
 
                 Pattern.RAINBOW -> PixelCard {
                     SectionTitle(stringResource(R.string.pattern_rainbow))
                     ToggleRow(stringResource(R.string.style_rainbow_spread), ambient.rainbowSpread) {
-                        store.setAmbient(ambient.copy(rainbowSpread = it))
+                        change(ambient.copy(rainbowSpread = it))
                     }
                     Caption(stringResource(R.string.style_rainbow_spread_off))
                 }
@@ -125,30 +116,12 @@ fun AmbientScreen(store: Store) {
                 Pattern.CUSTOM -> PixelCard {
                     SectionTitle(stringResource(R.string.style_per_led_colours))
                     Caption(stringResource(R.string.style_per_led_hint))
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                        ambient.perLed.forEachIndexed { i, c ->
-                            LedSwatch(
-                                color = c,
-                                selected = i == editingLed,
-                                modifier = Modifier.weight(1f),
-                            ) { editingLed = i }
-                        }
-                    }
-                    ColorPicker(
-                        color = ambient.perLed[editingLed],
-                        onColor = { c ->
-                            store.setAmbient(
-                                ambient.copy(
-                                    perLed = ambient.perLed.toMutableList().also { it[editingLed] = c })
-                            )
-                        },
-                        label = stringResource(R.string.style_led_number, editingLed + 1),
-                    )
+                    LedSelection(ambient, selection, { selection = it }, change)
                     PixelSlider(
                         stringResource(R.string.style_rotate_around_array),
                         ambient.rotateMs.toFloat(),
                         0f..2000f,
-                        { store.setAmbient(ambient.copy(rotateMs = it.toInt())) },
+                        { change(ambient.copy(rotateMs = it.toInt())) },
                     ) {
                         if (it < 50) stringResource(R.string.style_rotate_off)
                         else stringResource(R.string.duration_ms, it.toInt())
@@ -157,7 +130,7 @@ fun AmbientScreen(store: Store) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         FilledTonalButton(
                             onClick = {
-                                store.setAmbient(
+                                change(
                                     ambient.copy(
                                         perLed = List(LED_COUNT) { i -> Renderer.hsv(i * 360f / LED_COUNT) })
                                 )
@@ -165,12 +138,12 @@ fun AmbientScreen(store: Store) {
                             modifier = Modifier.weight(1f),
                         ) { ButtonLabel(stringResource(Pattern.RAINBOW.shortLabelRes)) }
                         FilledTonalButton(
-                            onClick = { store.setAmbient(ambient.copy(perLed = wallpaper)) },
+                            onClick = { change(ambient.copy(perLed = wallpaper)) },
                             modifier = Modifier.weight(1f),
                         ) { ButtonLabel(stringResource(R.string.style_wallpaper)) }
                         FilledTonalButton(
                             onClick = {
-                                store.setAmbient(ambient.copy(perLed = List(LED_COUNT) { ambient.color }))
+                                change(ambient.copy(perLed = List(LED_COUNT) { ambient.color }))
                             },
                             modifier = Modifier.weight(1f),
                         ) { ButtonLabel(stringResource(R.string.pattern_solid)) }
@@ -181,12 +154,12 @@ fun AmbientScreen(store: Store) {
                     SectionTitle(stringResource(R.string.pattern_gradient))
                     ColorPicker(
                         ambient.color,
-                        { store.setAmbient(ambient.copy(color = it)) },
+                        { change(ambient.copy(color = it)) },
                         stringResource(R.string.style_gradient_start),
                     )
                     ColorPicker(
                         ambient.secondColor,
-                        { store.setAmbient(ambient.copy(secondColor = it)) },
+                        { change(ambient.copy(secondColor = it)) },
                         stringResource(R.string.style_gradient_end),
                     )
                 }
@@ -198,7 +171,7 @@ fun AmbientScreen(store: Store) {
 
                 else -> PixelCard {
                     SectionTitle(stringResource(R.string.style_colour))
-                    ColorPicker(ambient.color, { store.setAmbient(ambient.copy(color = it)) })
+                    ColorPicker(ambient.color, { change(ambient.copy(color = it)) })
                 }
             }
 
@@ -210,7 +183,7 @@ fun AmbientScreen(store: Store) {
                             stringResource(R.string.style_time_per_cycle),
                             ambient.speedMs.toFloat(),
                             150f..8000f,
-                            { store.setAmbient(ambient.copy(speedMs = it.toInt())) },
+                            { change(ambient.copy(speedMs = it.toInt())) },
                             typeInSeconds = true,
                         ) { formatDuration(it.toInt()) }
                         pattern.cycleMeaningRes?.let { Caption(stringResource(it)) }
@@ -220,23 +193,24 @@ fun AmbientScreen(store: Store) {
                         stringResource(R.string.style_brightness),
                         ambient.brightness,
                         0.02f..1f,
-                        { store.setAmbient(ambient.copy(brightness = it)) },
+                        { change(ambient.copy(brightness = it)) },
                     ) { stringResource(R.string.style_percent, (it * 100).toInt()) }
                     Caption(stringResource(R.string.style_brightness_note))
                 }
             }
         }
     }
+    PresetsCard(store, ambient, change)
 }
 
 /** Saved looks: apply with a tap, save the current one, and move them between devices as JSON. */
 @Composable
-private fun PresetsCard(store: Store) {
+private fun PresetsCard(store: Store, ambient: Ambient, change: (Ambient) -> Unit) {
     val ctx = LocalContext.current
     val presets by store.presets.collectAsStateWithLifecycle()
-    var naming by remember { mutableStateOf(false) }
-    var importing by remember { mutableStateOf(false) }
-    var name by remember { mutableStateOf("") }
+    var naming by rememberSaveable { mutableStateOf(false) }
+    var importing by rememberSaveable { mutableStateOf(false) }
+    var name by rememberSaveable { mutableStateOf("") }
     var importText by remember { mutableStateOf("") }
 
     PixelCard {
@@ -258,7 +232,7 @@ private fun PresetsCard(store: Store) {
                                 MaterialTheme.colorScheme.surfaceContainerHighest,
                                 CircleShape,
                             )
-                            .clickable { store.applyPreset(preset) }
+                            .clickable { change(preset.ambient) }
                             .padding(start = 16.dp, end = 6.dp, top = 8.dp, bottom = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -304,14 +278,14 @@ private fun PresetsCard(store: Store) {
             text = {
                 OutlinedTextField(
                     value = name,
-                    onValueChange = { name = it },
+                    onValueChange = { name = it.take(128) },
                     singleLine = true,
                     label = { Text(stringResource(R.string.style_name_field)) },
                 )
             },
             confirmButton = {
                 TextButton(onClick = {
-                    store.savePreset(name.trim().ifEmpty { fallbackName })
+                    store.savePreset(name.trim().ifEmpty { fallbackName }, ambient)
                     naming = false
                 }) { ButtonLabel(stringResource(R.string.common_save)) }
             },
@@ -410,7 +384,7 @@ fun PatternCarousel(
                 spring(dampingRatio = 0.4f, stiffness = Spring.StiffnessMedium),
                 label = "chipScale",
             )
-            Box(
+            Column(
                 Modifier
                     .scale(scale)
                     .background(bg, CircleShape)
@@ -420,40 +394,9 @@ fun PatternCarousel(
                     }
                     .padding(horizontal = 18.dp, vertical = 11.dp),
             ) {
+                LedStrip(p, Ambient(pattern = p), Modifier.width(78.dp), heightDp = 18, animate = isSelected)
                 Text(stringResource(p.labelRes), style = MaterialTheme.typography.labelLarge, color = fg)
             }
         }
     }
-}
-
-@Composable
-private fun LedSwatch(
-    color: Int,
-    selected: Boolean,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit,
-) {
-    val haptics = LocalHapticFeedback.current
-    val scale by animateFloatAsState(
-        if (selected) 1.1f else 1f,
-        spring(dampingRatio = 0.4f, stiffness = Spring.StiffnessMedium),
-        label = "ledSwatch",
-    )
-    Box(
-        modifier
-            .scale(scale)
-            .aspectRatio(1f)
-            .background(Color(color), CircleShape)
-            .border(
-                if (selected) 3.dp else 1.dp,
-                if (selected) MaterialTheme.colorScheme.onSurface
-                else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
-                CircleShape,
-            )
-            .clickable {
-                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                onClick()
-            },
-        contentAlignment = Alignment.Center,
-    ) {}
 }

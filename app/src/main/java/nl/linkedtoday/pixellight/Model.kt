@@ -49,6 +49,8 @@ enum class Pattern(
     BOUNCE("bounce", R.string.pattern_bounce, cycleMeaningRes = R.string.cycle_bounce),
     RADAR("radar", R.string.pattern_radar, cycleMeaningRes = R.string.cycle_radar),
     CONVERGE("converge", R.string.pattern_converge, cycleMeaningRes = R.string.cycle_converge),
+    SPIN("spin", R.string.pattern_spin),
+    TWINKLE("twinkle", R.string.pattern_twinkle),
     GLITCH("glitch", R.string.pattern_glitch, cycleMeaningRes = R.string.cycle_glitch),
     RANDOM("random", R.string.pattern_random, usesSpeed = false),
     CUSTOM("custom", R.string.pattern_custom, usesSpeed = false);

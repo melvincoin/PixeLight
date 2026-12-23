@@ -97,7 +97,7 @@ private fun tileAccent(pattern: Pattern, color: Int): Color = when {
 
 /** Home surface: the phone itself, the master switch, and one-tap effects. */
 @Composable
-fun LiveScreen(store: Store, onOpenSetup: () -> Unit = {}) {
+fun LiveScreen(store: Store, onOpenSetup: () -> Unit = {}, edit: (Ambient) -> Unit) {
     val launchPreview = rememberPreviewLauncher(store)
     val enabled by store.enabled.collectAsStateWithLifecycle()
     val ambient by store.ambient.collectAsStateWithLifecycle()
@@ -113,13 +113,14 @@ fun LiveScreen(store: Store, onOpenSetup: () -> Unit = {}) {
     // A real model name is not translated; only the fallback profile has a resource to read.
     val modelName = profile.labelRes?.let { stringResource(it) } ?: profile.label
 
+    HomeControls(store, ambient, edit, onOpenSetup)
     PixelCard(tone = 0) {
         // while a test is running the hero shows the test, not the ambient look
         val shown = previewLook ?: ambient
         DeviceHero(
-            pattern = if (enabled) shown.pattern else Pattern.OFF,
+            pattern = shown.pattern,
             cfg = shown,
-            active = enabled && connected,
+            active = true,
             profile = profile,
         )
         Row(
@@ -240,7 +241,7 @@ fun LiveScreen(store: Store, onOpenSetup: () -> Unit = {}) {
                             label = stringResource(labelRes),
                             icon = icon,
                             accent = tileAccent(spec.first, spec.second),
-                            enabled = enabled && status.alive,
+                            enabled = enabled && connected,
                             modifier = Modifier.weight(1f),
                         ) { launchPreview(spec.first, spec.second, 1200, 1f, 4_000) }
                     }

@@ -159,6 +159,7 @@
     -->
     <string name="chat_ago_yesterday">yesterday</string>
     <plurals name="chat_ago_days">
+        <item quantity="one">%1$d day ago</item>
         <item quantity="other">%1$d days ago</item>
     </plurals>
 
@@ -194,15 +195,15 @@
     <string name="rules_backup_privacy">This file includes app names, contact or chat names, chat IDs, and keyword filters saved in your rules. It does not include notification history. Keep it private. Export this information?</string>
     <string name="rules_backup_exported">Rules exported. Keep the file private.</string>
     <string name="rules_backup_failed">Backup failed; use a rule file under 1 MB with no conflicting rules.</string>
-    <string name="rules_import_confirm">Import %1$d rules? Existing rules stay unchanged. Identical rules are skipped; conflicting rules cancel the import. Imported rules keep their enabled state and matching conditions.</string>
-    <string name="rules_import_done">Added %1$d rules. Skipped %2$d existing rules.</string>
-    <string name="rules_group">%1$s · %2$d rules</string>
+    <string name="rules_import_confirm">Rules to import: %1$d. Continue? Existing rules stay unchanged. Identical rules are skipped; conflicting rules cancel the import. Imported rules keep their enabled state and matching conditions.</string>
+    <string name="rules_import_done">Rules added: %1$d. Existing rules skipped: %2$d.</string>
+    <string name="rules_group">%1$s · Rules: %2$d</string>
     <string name="rules_move_up">Move up</string>
     <string name="rules_move_down">Move down</string>
     <string name="rules_priority_hint">Chat rules match first, then text rules, then the app rule, and the top one wins.</string>
     <string name="rules_app_color">Use app icon color</string>
     <string name="rules_app_color_hint">Uses the app\'s icon color, or your saved color if there is none.</string>
     <string name="rules_repeat_sleep_hint">Reminders may be late while the phone sleeps, and missed ones never pile up.</string>
-    <string name="rules_repeat_pulse_hint">Longer pulses need a longer interval, so the array stays dark at least 80% of the time.</string>
+    <string name="rules_repeat_pulse_hint" formatted="false">Longer pulses need a longer interval, so the array stays dark at least 80% of the time.</string>
     <string name="rules_keyword_summary">Text contains: %1$s</string>
 </resources>

@@ -123,7 +123,7 @@ fun SectionTitle(text: String, trailing: (@Composable () -> Unit)? = null) {
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(text, style = MaterialTheme.typography.titleMedium)
+        Text(text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
         trailing?.invoke()
     }
 }
@@ -165,6 +165,10 @@ fun LivePill(text: String, ok: Boolean, modifier: Modifier = Modifier) {
 
 @Composable
 fun BreathingDot(color: Color, animate: Boolean, size: Int = 8) {
+    if (!animate || !LocalMotion.current) {
+        Box(Modifier.size(size.dp).background(color, CircleShape))
+        return
+    }
     val transition = rememberInfiniteTransition(label = "dot")
     val alpha by transition.animateFloat(
         initialValue = 0.35f,
@@ -175,7 +179,7 @@ fun BreathingDot(color: Color, animate: Boolean, size: Int = 8) {
     Box(
         Modifier
             .size(size.dp)
-            .background(color.copy(alpha = if (animate) alpha else 0.5f), CircleShape)
+            .background(color.copy(alpha = alpha), CircleShape)
     )
 }
 
@@ -185,8 +189,8 @@ fun PixelTile(
     label: String,
     icon: ImageVector,
     accent: Color,
-    enabled: Boolean = true,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
     onClick: () -> Unit,
 ) {
     val interaction = remember { MutableInteractionSource() }
@@ -428,8 +432,8 @@ fun PixelSlider(
 fun ButtonLabel(text: String) {
     Text(
         text,
-        maxLines = 1,
-        softWrap = false,
+        maxLines = 3,
+        softWrap = true,
         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
         style = MaterialTheme.typography.labelLarge,
     )

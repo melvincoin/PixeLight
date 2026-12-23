@@ -1,0 +1,7 @@
+<resources>
+    <string name="shizuku_recovery_setting">Melden als Shizuku stopt</string>
+    <string name="shizuku_recovery_help">Stuurt bij het stoppen van Shizuku een melding waarmee je Instellingen opent.</string>
+    <string name="shizuku_recovery_channel">Shizuku-verbinding</string>
+    <string name="shizuku_recovery_title">PixeLight heeft Shizuku nodig</string>
+    <string name="shizuku_recovery_body">Open Instellingen om Shizuku te starten of opnieuw te verbinden.</string>
+</resources>

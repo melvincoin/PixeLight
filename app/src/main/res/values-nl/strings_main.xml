@@ -1,0 +1,8 @@
+<resources>
+    <string name="hero_description">%1$s, camerabalk met HiLight. %2$s</string>
+    <string name="hero_no_array">Dit model heeft geen HiLight.</string>
+    <string name="hero_array_off">De leds staan uit.</string>
+    <string name="hero_showing">Voorbeeld van %1$s.</string>
+    <string name="hero_strip_preview">Voorbeeld van %1$s op acht leds</string>
+    <string name="hero_strip_off">Voorbeeld uit: %1$s</string>
+</resources>

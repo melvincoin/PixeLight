@@ -7,7 +7,7 @@
     two transport cards, each of which reads as a small screen of its own.
 
     Nothing that is not shown to a person is here. The adb command and its shell snippets are
-    identical in every language and stay as constants in SetupScreen.kt, as do the
+    identical in every language and stay as constants in SettingsScreen.kt, as do the
     notification channel id, the clipboard label and the AnimatedContent debug labels.
 -->
 <resources>
@@ -21,7 +21,6 @@
     <string name="setup_category_connection">Connection and permissions</string>
     <string name="setup_category_lighting">When lights show</string>
     <string name="setup_category_troubleshooting">Testing and diagnostics</string>
-    <string name="setup_category_app">App</string>
     <string name="setup_category_connected">Ready</string>
     <string name="setup_category_needs_attention">Needs attention</string>
     <string name="setup_category_expanded">Expanded</string>
@@ -118,7 +117,7 @@
     <!-- The remembered chat names, which exist so per-contact rules need no typing. Said two ways
          because an empty list has nothing to count. -->
     <string name="setup_chats_none">No chats remembered yet.</string>
-    <string name="setup_chats_remembered">%1$d chats remembered on this device.</string>
+    <string name="setup_chats_remembered">Chats remembered on this device: %1$d.</string>
     <string name="setup_forget_chats_button">Forget remembered chats</string>
     <string name="setup_forget_chats_title">Forget remembered chats?</string>
     <string name="setup_forget_chats_body">Clears the picker\'s list, and your rules keep working.</string>
@@ -146,7 +145,7 @@
     <string name="setup_test_blocked_hilight_off">Turn PixeLight on first.</string>
     <string name="setup_selftest_channel">Self test</string>
     <string name="setup_selftest_title">PixeLight self test</string>
-    <string name="setup_selftest_body">If a rule exists for this app, the LEDs just fired</string>
+    <string name="setup_selftest_body">Check the LEDs if a rule exists for this app.</string>
 
     <!-- Privacy-safe renderer evidence for stuck-LED reports. -->
     <string name="setup_led_diagnostics_title">LED diagnostics</string>

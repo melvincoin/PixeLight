@@ -90,6 +90,7 @@ fun ColorPicker(
     // read from resources, which a composable default expression is allowed to do.
     label: String = stringResource(R.string.widget_colour),
 ) {
+    ExactColor(color, onColor)
     val hsv = FloatArray(3).also { android.graphics.Color.colorToHSV(color, it) }
     val haptics = LocalHapticFeedback.current
 

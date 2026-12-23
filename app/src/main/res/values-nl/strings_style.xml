@@ -1,0 +1,36 @@
+<resources>
+    <string name="style_change_every">Kleur wisselen na</string>
+    <string name="style_colour_per_led">Per led een kleur</string>
+    <string name="style_fade_between_colours">Kleuren laten overvloeien</string>
+    <string name="style_saturation">Verzadiging</string>
+    <string name="style_rainbow_spread">Verdelen over de leds</string>
+    <string name="style_rainbow_spread_off">Uit laat alle leds tegelijk dezelfde kleur doorlopen.</string>
+    <string name="style_per_led_colours">Kleuren per led</string>
+    <string name="style_per_led_hint">Led 1 zit naast de flitser.</string>
+    <string name="style_rotate_around_array">Ronddraaien</string>
+    <string name="style_rotate_off">uit</string>
+    <string name="style_wallpaper">Achtergrond</string>
+    <string name="style_gradient_start">Begin</string>
+    <string name="style_gradient_end">Einde</string>
+    <string name="style_off_body">De leds blijven uit tot een appregel actief wordt.</string>
+    <string name="style_colour">Kleur</string>
+    <string name="style_timing">Timing</string>
+    <string name="style_time_per_cycle">Tijd per cyclus</string>
+    <string name="style_shorter_is_faster">Korter is sneller.</string>
+    <string name="style_brightness">Helderheid</string>
+    <string name="style_brightness_note">De leds hebben geen apart helderheidskanaal. Deze optie schaalt de RGB-waarden.</string>
+    <string name="style_percent">%1$d%%</string>
+    <string name="style_presets">Presets</string>
+    <string name="style_presets_saved">Opgeslagen: %1$d</string>
+    <string name="style_presets_empty">Bewaar dit effect voor later.</string>
+    <string name="style_export">Exporteren</string>
+    <string name="style_import">Importeren</string>
+    <string name="style_name_this_look">Geef dit effect een naam</string>
+    <string name="style_name_field">Naam</string>
+    <string name="style_preset_default_name">Preset %1$d</string>
+    <string name="style_paste_exported_presets">Geëxporteerde presets plakken</string>
+    <string name="style_import_json_field">JSON</string>
+    <string name="style_import_failed">Kan deze JSON niet lezen</string>
+    <string name="style_import_count">Geïmporteerd: %1$d</string>
+    <string name="style_export_chooser">Presets exporteren</string>
+</resources>

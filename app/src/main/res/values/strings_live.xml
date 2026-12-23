@@ -10,11 +10,11 @@
     <!-- Hero card: what HiLight is doing right now. %1$s is the pattern name. -->
     <string name="live_status_unavailable">HiLight not available</string>
     <string name="live_status_testing">Testing · %1$s</string>
-    <string name="live_status_on">PixeLight · %1$s</string>
+    <string name="live_status_on">Requested · %1$s</string>
     <string name="live_status_system">HiLight is with the system</string>
-    <!-- The switch is on but no renderer is connected; tapping opens Setup. -->
+    <!-- The switch is on but no renderer is connected; tapping opens Settings. -->
     <string name="live_status_not_connected">Not connected</string>
-    <string name="live_status_open_setup">Open Setup</string>
+    <string name="live_status_open_setup">Open Settings</string>
     <!-- A guard holds the array dark. %1$s is a suppression reason (strings_common.xml). -->
     <string name="live_status_paused">Paused · %1$s</string>
     <!-- The duty-cycle guard is resting the array. -->
@@ -23,7 +23,7 @@
     <!-- The line under the hero. %1$s is the model name, or "this device" on a phone HiLight has no
          drawing for. -->
     <string name="live_hint_no_array">%1$s has no HiLight array — the feature is Pro-only.</string>
-    <string name="live_hint_no_renderer">Connect a renderer in Setup to drive the array.</string>
+    <string name="live_hint_no_renderer">Connect a renderer in Settings to drive the array.</string>
     <string name="live_hint_look">Turn the phone over to see it for real.</string>
     <string name="live_hint_take_over">Take over the array with the switch below.</string>
 
@@ -55,14 +55,14 @@
 
     <!-- One-tap effects. The tiles borrow the pattern names from strings_common.xml, except that a
          third of a row is too narrow for "Random colours". -->
-    <string name="live_tests_title">Try an effect</string>
+    <string name="live_tests_title">Test on real LEDs</string>
     <string name="live_test_random">Random</string>
 
     <!-- The rules list. %1$d is how many rules are on. In the per-rule line %1$s is the colour or
          pattern and %2$s is what sets the rule off. -->
     <string name="live_rules_title">App rules</string>
     <string name="live_rules_on_count">%1$d on</string>
-    <string name="live_rules_empty">Add per-app colours in the Apps tab.</string>
+    <string name="live_rules_empty">Add per-app colours in the Alerts tab.</string>
     <string name="live_rule_summary">%1$s · %2$s</string>
     <string name="live_rule_random">random</string>
     <string name="live_rule_notify">notify</string>

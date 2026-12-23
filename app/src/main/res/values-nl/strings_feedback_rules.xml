@@ -1,0 +1,14 @@
+<resources>
+    <string name="rules_use_saved_look">Opgeslagen preset gebruiken</string>
+    <string name="rules_saved_look_empty">Bewaar eerst een preset bij Effecten en kies die hier.</string>
+    <string name="rules_gradient_second_colour">Tweede kleur van het verloop</string>
+    <string name="rules_custom_saved_look">De kleuren per led komen uit je preset.</string>
+    <string name="rules_ignore_silent">Stille meldingen negeren</string>
+    <string name="rules_ignore_silent_hint">Sla meldingen over die Android als stil of onbelangrijk markeert.</string>
+    <string name="rules_exclude_app">App uitsluiten</string>
+    <string name="rules_exclude_app_hint">Uitgesloten apps kunnen nog steeds hun eigen regels gebruiken.</string>
+    <string name="rules_remove_exclusion">Verwijderen</string>
+    <string name="rules_repeat_pending">Herhalen zolang de melding openstaat</string>
+    <string name="rules_repeat_pending_hint">Herhaalt tot je de melding wegveegt of de telefoon ontgrendelt.</string>
+    <string name="rules_repeat_interval">Tijd tussen herinneringen</string>
+</resources>

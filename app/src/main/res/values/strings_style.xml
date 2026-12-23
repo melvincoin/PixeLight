@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    The Style tab: the always-on look, the options each pattern brings with it, the timing sliders,
+    The Effects tab: the always-on look, the options each pattern brings with it, the timing sliders,
     and the presets card that saves a look and moves it between devices.
 
     Pattern names, the cycle explanations, the duration units and the buttons shared with other
@@ -13,9 +13,7 @@
 <resources>
 
     <!-- The card that chooses the pattern -->
-    <string name="style_always_on_style">Always-on style</string>
     <!-- Shown when the master switch is off, so that nothing chosen here reaches the hardware -->
-    <string name="style_control_off_warning">Control is off — turn it on in Live to see this on the hardware.</string>
 
     <!-- Random colours -->
     <string name="style_change_every">Change every</string>
@@ -30,7 +28,6 @@
     <!-- Per-LED colours. %1$d is an LED's position in the array, counted from the flash. -->
     <string name="style_per_led_colours">Per-LED colours</string>
     <string name="style_per_led_hint">LED 1 is next to the flash.</string>
-    <string name="style_led_number">LED %1$d</string>
     <string name="style_rotate_around_array">Rotate around array</string>
     <!-- The rotate slider's badge when it is turned right down, so rotation is disabled -->
     <string name="style_rotate_off">off</string>
@@ -58,7 +55,7 @@
 
     <!-- Presets: saved looks -->
     <string name="style_presets">Presets</string>
-    <string name="style_presets_saved">%1$d saved</string>
+    <string name="style_presets_saved">Saved: %1$d</string>
     <string name="style_presets_empty">Save the current look to come back to it later.</string>
     <string name="style_export">Export</string>
     <string name="style_import">Import</string>

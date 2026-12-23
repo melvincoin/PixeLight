@@ -1,0 +1,7 @@
+<resources>
+    <string name="setup_test_blocked_dnd">Niet storen pauzeert de test.</string>
+    <string name="setup_quiet_by_day">Tijden per dag instellen</string>
+    <string name="setup_quiet_by_day_note">De periode loopt na middernacht door, ook als de volgende dag uitstaat.</string>
+    <string name="setup_test_needs_listener">Geef PixeLight eerst toegang tot meldingen.</string>
+    <string name="setup_test_needs_notifications">Sta eerst meldingen van PixeLight en het testkanaal toe.</string>
+</resources>

@@ -1025,10 +1025,7 @@ class Store private constructor(private val app: Context) {
 
     /** Merges presets from an exported document. Returns how many were added, or null if unreadable. */
     fun importPresets(raw: String): Int? = runCatching {
-        val arr = JSONObject(raw).getJSONArray("presets")
-        val incoming = (0 until arr.length()).mapNotNull {
-            runCatching { Preset.fromJson(arr.getJSONObject(it)) }.getOrNull()
-        }
+        val incoming = decodePresets(raw)
         val byName = _presets.value.associateBy { it.name }.toMutableMap()
         incoming.forEach { byName[it.name] = it }
         _presets.value = byName.values.sortedBy { it.name.lowercase() }

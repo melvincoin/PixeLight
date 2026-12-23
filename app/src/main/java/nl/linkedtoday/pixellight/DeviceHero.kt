@@ -1,6 +1,13 @@
 package nl.linkedtoday.pixellight
 
 import android.os.Build
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.Lifecycle
 import androidx.annotation.StringRes
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -106,7 +113,8 @@ fun DeviceHero(
     profile: DeviceProfile = rememberDeviceProfile(),
     heightDp: Int = 190,
 ) {
-    val frame = rememberLedFrame(pattern, cfg, active && profile.hasHiLight)
+    var visible by remember { mutableStateOf(false) }
+    val frame = rememberLedFrame(pattern, cfg, active && profile.hasHiLight, visible)
     val bloom by animateFloatAsState(
         targetValue = if (active && profile.hasHiLight) 1f else 0f,
         animationSpec = spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessLow),
@@ -124,7 +132,7 @@ fun DeviceHero(
     val description = stringResource(R.string.hero_description, modelName, doing)
 
     Box(
-        modifier
+        modifier.onGloballyPositioned { visible = !it.boundsInWindow().isEmpty }
             .fillMaxWidth()
             .height(heightDp.dp)
             .clip(RoundedCornerShape(26.dp))           // the device is cropped by the card edge
@@ -405,17 +413,26 @@ private fun DrawScope.drawSpill(colors: IntArray, left: Float, top: Float, phone
  * screen matches what the LEDs are doing.
  */
 @Composable
-fun rememberLedFrame(pattern: Pattern, cfg: Ambient, active: Boolean = true): IntArray {
-    val dark = IntArray(LED_COUNT) { 0xFF000000.toInt() }
-    val frame by produceState(dark, pattern, cfg, active) {
+fun rememberLedFrame(pattern: Pattern, cfg: Ambient, active: Boolean = true, animate: Boolean = true): IntArray {
+    val owner = LocalLifecycleOwner.current
+    val moving = animate && LocalMotion.current && android.animation.ValueAnimator.areAnimatorsEnabled()
+    val frame by produceState(IntArray(LED_COUNT), pattern, cfg, active, moving, owner) {
         if (!active) {
-            value = dark
+            value = IntArray(LED_COUNT)
             return@produceState
         }
-        val start = System.currentTimeMillis()
-        while (true) {
-            value = Renderer.frame(pattern, System.currentTimeMillis() - start, cfg)
-            delay(33)                       // Light.getMinUpdatePeriodMillis()
+        val frames = PreviewFrames(cfg.copy(pattern = pattern))
+        if (!moving || (!pattern.usesSpeed && pattern != Pattern.RANDOM &&
+                !(pattern == Pattern.CUSTOM && cfg.rotateMs > 50))) {
+            value = frames.frame(cfg.speedMs / 4L)
+            return@produceState
+        }
+        owner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            val start = android.os.SystemClock.uptimeMillis()
+            while (true) {
+                value = frames.frame(android.os.SystemClock.uptimeMillis() - start)
+                delay(50)
+            }
         }
     }
     return frame
@@ -429,13 +446,15 @@ fun LedStrip(
     modifier: Modifier = Modifier,
     active: Boolean = true,
     heightDp: Int = 40,
+    animate: Boolean = true,
 ) {
-    val frame = rememberLedFrame(pattern, cfg, active)
+    var visible by remember { mutableStateOf(false) }
+    val frame = rememberLedFrame(pattern, cfg, active, visible && animate)
     val patternName = stringResource(pattern.labelRes)
     val label = if (active) stringResource(R.string.hero_strip_preview, patternName)
     else stringResource(R.string.hero_strip_off, patternName)
     Canvas(
-        modifier
+        modifier.onGloballyPositioned { visible = !it.boundsInWindow().isEmpty }
             .fillMaxWidth()
             .height(heightDp.dp)
             .semantics { contentDescription = label },

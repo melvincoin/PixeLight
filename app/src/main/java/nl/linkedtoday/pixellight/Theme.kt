@@ -1,6 +1,6 @@
 package nl.linkedtoday.pixellight
 
-import android.os.Build
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
@@ -28,40 +28,40 @@ import androidx.compose.ui.unit.sp
 
 /** Used when the user turns wallpaper colours off, or on a device without dynamic colour. */
 private val FallbackDark = darkColorScheme(
-    primary = Color(0xFFB69DFF),
-    onPrimary = Color(0xFF2B1667),
-    primaryContainer = Color(0xFF422C7F),
-    onPrimaryContainer = Color(0xFFE8DDFF),
+    primary = Color(0xFFADC6FF),
+    onPrimary = Color(0xFF002F65),
+    primaryContainer = Color(0xFF174681),
+    onPrimaryContainer = Color(0xFFD9E5FF),
     secondary = Color(0xFF7FD8E8),
     onSecondary = Color(0xFF00363F),
     secondaryContainer = Color(0xFF004E5A),
     onSecondaryContainer = Color(0xFFB0EDFB),
     tertiary = Color(0xFFFFB1C8),
-    background = Color(0xFF121116),
+    background = Color(0xFF101418),
     onBackground = Color(0xFFE6E1E9),
-    surface = Color(0xFF121116),
+    surface = Color(0xFF101418),
     onSurface = Color(0xFFE6E1E9),
     surfaceVariant = Color(0xFF48454E),
     onSurfaceVariant = Color(0xFFC9C5D0),
-    surfaceContainer = Color(0xFF1E1D22),
-    surfaceContainerHigh = Color(0xFF29282D),
-    surfaceContainerHighest = Color(0xFF343238),
+    surfaceContainer = Color(0xFF1A2028),
+    surfaceContainerHigh = Color(0xFF222A35),
+    surfaceContainerHighest = Color(0xFF303944),
     outline = Color(0xFF938F99),
     outlineVariant = Color(0xFF48454E),
 )
 
 private val FallbackLight = lightColorScheme(
-    primary = Color(0xFF5B3FBF),
+    primary = Color(0xFF275B9F),
     onPrimary = Color.White,
-    primaryContainer = Color(0xFFE8DDFF),
+    primaryContainer = Color(0xFFD9E5FF),
     onPrimaryContainer = Color(0xFF21005D),
     secondary = Color(0xFF006876),
     secondaryContainer = Color(0xFFB0EDFB),
-    background = Color(0xFFFEF7FF),
-    surface = Color(0xFFFEF7FF),
-    surfaceContainer = Color(0xFFF2ECF4),
-    surfaceContainerHigh = Color(0xFFECE6EE),
-    surfaceContainerHighest = Color(0xFFE6E0E9),
+    background = Color(0xFFF7F9FE),
+    surface = Color(0xFFF7F9FE),
+    surfaceContainer = Color(0xFFEBF0F7),
+    surfaceContainerHigh = Color(0xFFE3EAF4),
+    surfaceContainerHighest = Color(0xFFDCE4EF),
 )
 
 /** Rounder than stock Material 3 — Pixel's system surfaces sit around 28-32dp. */
@@ -90,21 +90,27 @@ private val PixelTypography = Typography().let { base ->
 
 @Composable
 fun HiLightTheme(
-    dynamicColor: Boolean = true,
+    dynamicColor: Boolean = false,
+    black: Boolean = false,
     dark: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit,
 ) {
     val ctx = LocalContext.current
     val scheme: ColorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->
+        dynamicColor ->
             if (dark) dynamicDarkColorScheme(ctx) else dynamicLightColorScheme(ctx)
         dark -> FallbackDark
         else -> FallbackLight
     }
     MaterialTheme(
-        colorScheme = scheme,
+        colorScheme = if (black) scheme.copy(
+            background = Color.Black, surface = Color.Black, surfaceContainerLow = Color(0xFF0B0B0D),
+            surfaceContainer = Color(0xFF131316), surfaceContainerHigh = Color(0xFF1C1C20),
+        ) else scheme,
         shapes = PixelShapes,
         typography = PixelTypography,
         content = content,
     )
 }
+
+val LocalMotion = compositionLocalOf { true }

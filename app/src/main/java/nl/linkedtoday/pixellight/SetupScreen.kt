@@ -153,7 +153,7 @@ const val ADB_COMMAND_CMD =
         "--instance ${'$'}instance --exclusive > /data/local/tmp/pixelight.log 2>&1 &\""
 
 @Composable
-fun SetupScreen(store: Store) {
+fun SetupScreen(store: Store, automation: Boolean = false) {
     val ctx = LocalContext.current
     val resources = LocalResources.current
     val status by store.status.collectAsStateWithLifecycle()
@@ -162,7 +162,6 @@ fun SetupScreen(store: Store) {
     val manualCleanupInProgress = manualCleanupPending ||
         (status.blackClearPending && status.blackClearCycleSource == "manual")
     val transport by store.transport.collectAsStateWithLifecycle()
-    val active by store.activeTransport.collectAsStateWithLifecycle()
     val shizukuState by store.shizuku.state.collectAsStateWithLifecycle()
     val notifyShizukuLoss by store.shizukuRecovery.enabled.collectAsStateWithLifecycle()
     val rootState by store.root.state.collectAsStateWithLifecycle()
@@ -241,12 +240,6 @@ fun SetupScreen(store: Store) {
             onPauseOrDispose { }
     }
 
-    PixelCard(tone = 0) {
-        SectionTitle(stringResource(R.string.app_name))
-        Caption(stringResource(R.string.setup_version, BuildConfig.VERSION_NAME))
-        Caption(stringResource(R.string.setup_attribution))
-    }
-
     val rootPresent = rootState in setOf(
         RootBackend.State.AVAILABLE,
         RootBackend.State.REQUESTING,
@@ -254,10 +247,34 @@ fun SetupScreen(store: Store) {
         RootBackend.State.RUNNING,
     )
     val rendererConnected = store.isRendererConnectedForUi(status)
-    val connectionNeedsAttention = !rendererConnected || !notifAccess
+    val connectionNeedsAttention = !rendererConnected
     val lightingPause = glowSuppression ?: pauseSuppression
 
-    SettingsCategory(
+    if (!automation) SettingsCategory(
+        key = "app",
+        title = stringResource(R.string.setup_appearance_title),
+        icon = Icons.Rounded.Settings,
+    ) {
+        PixelCard {
+            AppearanceSettings()
+            ToggleRow(stringResource(R.string.setup_wallpaper_colours), dynamicColor) {
+                store.setDynamicColor(it)
+            }
+        }
+
+        PixelCard {
+            SectionTitle(stringResource(R.string.setup_priority_title))
+            Caption(stringResource(R.string.setup_priority_body))
+            PixelSlider(
+                stringResource(R.string.setup_priority_label),
+                priority.toFloat(),
+                -10f..10f,
+                { store.setPriority(it.toInt()) },
+            ) { it.toInt().toString() }
+        }
+    }
+
+    if (!automation) SettingsCategory(
         key = "connection",
         title = stringResource(R.string.setup_category_connection),
         icon = Icons.Rounded.Link,
@@ -298,7 +315,7 @@ fun SetupScreen(store: Store) {
                     )
                 )
                 if (rootState == RootBackend.State.AVAILABLE) {
-                    store.root.errorText()?.let { Caption(it) }
+                    if (store.root.errorText() != null) Caption(stringResource(R.string.setup_root_error_body))
                 }
                 if (rootRetryVisible(rootState, rendererConnected)) {
                     Caption(stringResource(R.string.setup_led_cleanup_renderer_unavailable))
@@ -313,17 +330,17 @@ fun SetupScreen(store: Store) {
                 Caption(stringResource(R.string.setup_privileged_body))
                 val selectable = listOf(Transport.AUTO, Transport.SHIZUKU, Transport.ADB)
                 val transportLabels = selectable.associateWith { stringResource(it.labelRes) }
-                SegmentedSelector(
-                    options = selectable,
-                    selected = transport.takeIf { it in selectable } ?: Transport.AUTO,
-                    label = { transportLabels.getValue(it) },
-                    onSelect = { store.setTransport(it) },
-                )
+                selectable.forEach { option ->
+                    androidx.compose.material3.FilterChip(
+                        selected = option == transport,
+                        onClick = { store.setTransport(option) },
+                        label = { Text(transportLabels.getValue(option)) },
+                    )
+                }
                 if (transport == Transport.AUTO) Caption(stringResource(R.string.setup_transport_auto_note))
                 if (rootState == RootBackend.State.DENIED || rootState == RootBackend.State.ERROR) {
                     Caption(
-                        store.root.errorText()
-                            ?: stringResource(R.string.setup_root_error_body)
+                        stringResource(R.string.setup_root_error_body)
                     )
                     TextButton(onClick = store::retryRoot) {
                         ButtonLabel(stringResource(R.string.setup_root_retry))
@@ -406,7 +423,7 @@ fun SetupScreen(store: Store) {
         }
     }
 
-    SettingsCategory(
+    if (automation) SettingsCategory(
         key = "lighting",
         title = stringResource(R.string.setup_category_lighting),
         icon = Icons.Rounded.Schedule,
@@ -556,7 +573,7 @@ fun SetupScreen(store: Store) {
         }
     }
 
-    SettingsCategory(
+    if (automation) SettingsCategory(
         key = "signals",
         title = stringResource(R.string.device_signals_title),
         icon = Icons.Rounded.BatteryChargingFull,
@@ -564,7 +581,7 @@ fun SetupScreen(store: Store) {
         DeviceSignalsSection(store, showTitle = false)
     }
 
-    SettingsCategory(
+    if (!automation) SettingsCategory(
         key = "troubleshooting",
         title = stringResource(R.string.setup_category_troubleshooting),
         icon = Icons.Rounded.BugReport,
@@ -683,30 +700,14 @@ fun SetupScreen(store: Store) {
         }
     }
 
-    SettingsCategory(
-        key = "app",
-        title = stringResource(R.string.setup_category_app),
-        icon = Icons.Rounded.Settings,
-    ) {
-        PixelCard {
-            SectionTitle(stringResource(R.string.setup_appearance_title))
-            ToggleRow(stringResource(R.string.setup_wallpaper_colours), dynamicColor) {
-                store.setDynamicColor(it)
-            }
-        }
-
-        PixelCard {
-            SectionTitle(stringResource(R.string.setup_priority_title))
-            Caption(stringResource(R.string.setup_priority_body))
-            PixelSlider(
-                stringResource(R.string.setup_priority_label),
-                priority.toFloat(),
-                -10f..10f,
-                { store.setPriority(it.toInt()) },
-            ) { it.toInt().toString() }
-        }
+    if (!automation) PixelCard(tone = 0) {
+        SectionTitle(stringResource(R.string.app_name))
+        Caption(stringResource(R.string.setup_version, BuildConfig.VERSION_NAME))
+        Caption(stringResource(R.string.setup_attribution))
+        AboutActions()
     }
 
+    if (automation) AppRulesScreen(store, privacyOnly = true)
     if (confirmingFaceDown) {
         FaceDownConsentDialog(
             onAccepted = {
@@ -747,7 +748,7 @@ fun SetupScreen(store: Store) {
 }
 
 @Composable
-private fun ShizukuCard(store: Store, state: ShizukuBackend.State) {
+internal fun ShizukuCard(store: Store, state: ShizukuBackend.State) {
     val ctx = LocalContext.current
     PixelCard {
         // The card is named after the transport it is about, so it uses that same name.
@@ -839,7 +840,7 @@ private fun ShizukuCard(store: Store, state: ShizukuBackend.State) {
 }
 
 @Composable
-private fun AdbCard(ctx: Context) {
+internal fun AdbCard(ctx: Context) {
     PixelCard {
         SectionTitle(stringResource(R.string.adb_title))
         Caption(stringResource(R.string.adb_body))
@@ -988,8 +989,10 @@ private fun SettingsCategory(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(icon, contentDescription = null, modifier = Modifier.size(22.dp))
-            Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-            trailing?.invoke()
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(title, style = MaterialTheme.typography.titleMedium)
+                trailing?.invoke()
+            }
             Icon(
                 Icons.Rounded.ExpandMore,
                 contentDescription = null,

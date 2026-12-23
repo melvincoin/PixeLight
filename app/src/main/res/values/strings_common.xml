@@ -13,10 +13,10 @@
 <resources>
 
     <!-- Tabs -->
-    <string name="tab_live">Live</string>
-    <string name="tab_style">Style</string>
-    <string name="tab_apps">Apps</string>
-    <string name="tab_setup">Setup</string>
+    <string name="tab_live">Home</string>
+    <string name="tab_style">Effects</string>
+    <string name="tab_apps">Alerts</string>
+    <string name="tab_setup">Settings</string>
 
     <!-- Patterns -->
     <string name="pattern_off">Off</string>

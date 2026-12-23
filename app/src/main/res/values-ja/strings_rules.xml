@@ -308,6 +308,6 @@
     <string name="rules_app_color">アプリアイコンの色を使う</string>
     <string name="rules_app_color_hint">アプリのアイコンの色を使い、取得できない場合は保存した色を使います。</string>
     <string name="rules_repeat_sleep_hint">スリープ中はリマインダーが遅れることがありますが、遅れた分をまとめて再生することはありません。</string>
-    <string name="rules_repeat_pulse_hint">点灯が長いほど最短間隔も長くなり、80% 以上の時間は消灯します。</string>
+    <string name="rules_repeat_pulse_hint" formatted="false">点灯が長いほど最短間隔も長くなり、80% 以上の時間は消灯します。</string>
     <string name="rules_keyword_summary">テキストに含む: %1$s</string>
 </resources>
