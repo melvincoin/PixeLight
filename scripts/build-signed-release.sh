@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# Builds a verified HiLight release with the permanent signing identity.
+# Builds a verified PixeLight APK with the permanent signing identity.
 # Signing settings come from the environment or from the git-ignored scripts/signing.local.env
 # (copy scripts/signing.local.env.example). Passwords come from the environment or macOS Keychain
 # and exist only in this short-lived, no-daemon build.
 set -euo pipefail
 
 SCRIPT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-if [ -n "${HILIGHT_PROJECT_DIR:-}" ]; then
-  ROOT="$(cd "$HILIGHT_PROJECT_DIR" && pwd)"
+if [ -n "${PIXELIGHT_PROJECT_DIR:-}" ]; then
+  ROOT="$(cd "$PIXELIGHT_PROJECT_DIR" && pwd)"
 elif [ -x "$PWD/gradlew" ] && [ -f "$PWD/app/build.gradle.kts" ]; then
   ROOT="$PWD"
 else
@@ -39,13 +39,13 @@ while [ "$#" -gt 0 ]; do
   esac
 done
 
-SIGNING_CONFIG="${HILIGHT_SIGNING_CONFIG:-$ROOT/scripts/signing.local.env}"
+SIGNING_CONFIG="${PIXELIGHT_SIGNING_CONFIG:-$ROOT/scripts/signing.local.env}"
 if [ -f "$SIGNING_CONFIG" ]; then
   # shellcheck source=/dev/null
   . "$SIGNING_CONFIG"
 fi
 MISSING=""
-for NAME in HILIGHT_STORE_FILE HILIGHT_KEY_ALIAS HILIGHT_EXPECTED_CERT; do
+for NAME in PIXELIGHT_STORE_FILE PIXELIGHT_KEY_ALIAS PIXELIGHT_EXPECTED_CERT; do
   [ -n "${!NAME:-}" ] || MISSING="$MISSING $NAME"
 done
 if [ -n "$MISSING" ]; then
@@ -53,10 +53,10 @@ if [ -n "$MISSING" ]; then
   echo "Set them in the environment or in $SIGNING_CONFIG (see scripts/signing.local.env.example)." >&2
   exit 1
 fi
-KEYSTORE="$HILIGHT_STORE_FILE"
-KEY_ALIAS="$HILIGHT_KEY_ALIAS"
-EXPECTED_CERT="$(printf '%s' "$HILIGHT_EXPECTED_CERT" | tr -d ':[:space:]' | tr '[:upper:]' '[:lower:]')"
-OUTPUT_ROOT="${HILIGHT_RELEASE_OUTPUT_DIR:-$ROOT/app/release}"
+KEYSTORE="$PIXELIGHT_STORE_FILE"
+KEY_ALIAS="$PIXELIGHT_KEY_ALIAS"
+EXPECTED_CERT="$(printf '%s' "$PIXELIGHT_EXPECTED_CERT" | tr -d ':[:space:]' | tr '[:upper:]' '[:lower:]')"
+OUTPUT_ROOT="${PIXELIGHT_RELEASE_OUTPUT_DIR:-$ROOT/app/release}"
 
 [ -f "$KEYSTORE" ] || { echo "missing release keystore: $KEYSTORE" >&2; exit 1; }
 [ -x "$ROOT/gradlew" ] || { echo "missing Gradle wrapper" >&2; exit 1; }
@@ -67,29 +67,29 @@ cleanup() {
 }
 trap cleanup EXIT HUP INT TERM
 
-STORE_PASSWORD="${HILIGHT_STORE_PASSWORD:-}"
-KEY_PASSWORD="${HILIGHT_KEY_PASSWORD:-}"
+STORE_PASSWORD="${PIXELIGHT_STORE_PASSWORD:-}"
+KEY_PASSWORD="${PIXELIGHT_KEY_PASSWORD:-}"
 if [ -z "$STORE_PASSWORD" ] || [ -z "$KEY_PASSWORD" ]; then
   [ "$(uname -s)" = "Darwin" ] \
     || { echo "signing passwords are missing and macOS Keychain is unavailable" >&2; exit 1; }
   command -v security >/dev/null || { echo "missing macOS security tool" >&2; exit 1; }
-  [ -n "${HILIGHT_KEYCHAIN_STORE_ACCOUNT:-}" ] && [ -n "${HILIGHT_KEYCHAIN_KEY_ACCOUNT:-}" ] || {
-    echo "signing passwords are missing: set HILIGHT_STORE_PASSWORD and HILIGHT_KEY_PASSWORD," >&2
-    echo "or HILIGHT_KEYCHAIN_STORE_ACCOUNT and HILIGHT_KEYCHAIN_KEY_ACCOUNT for macOS Keychain" >&2
+  [ -n "${PIXELIGHT_KEYCHAIN_STORE_ACCOUNT:-}" ] && [ -n "${PIXELIGHT_KEYCHAIN_KEY_ACCOUNT:-}" ] || {
+    echo "signing passwords are missing: set PIXELIGHT_STORE_PASSWORD and PIXELIGHT_KEY_PASSWORD," >&2
+    echo "or PIXELIGHT_KEYCHAIN_STORE_ACCOUNT and PIXELIGHT_KEYCHAIN_KEY_ACCOUNT for macOS Keychain" >&2
     exit 1
   }
-  STORE_PASSWORD="$(security find-generic-password -a "$HILIGHT_KEYCHAIN_STORE_ACCOUNT" -w)" \
+  STORE_PASSWORD="$(security find-generic-password -a "$PIXELIGHT_KEYCHAIN_STORE_ACCOUNT" -w)" \
     || { echo "keystore password is not available in macOS Keychain" >&2; exit 1; }
-  KEY_PASSWORD="$(security find-generic-password -a "$HILIGHT_KEYCHAIN_KEY_ACCOUNT" -w)" \
+  KEY_PASSWORD="$(security find-generic-password -a "$PIXELIGHT_KEYCHAIN_KEY_ACCOUNT" -w)" \
     || { echo "key password is not available in macOS Keychain" >&2; exit 1; }
 fi
 
 cd "$ROOT"
 ANDROID_HOME="$SDK" \
-HILIGHT_STORE_FILE="$KEYSTORE" \
-HILIGHT_STORE_PASSWORD="$STORE_PASSWORD" \
-HILIGHT_KEY_ALIAS="$KEY_ALIAS" \
-HILIGHT_KEY_PASSWORD="$KEY_PASSWORD" \
+PIXELIGHT_STORE_FILE="$KEYSTORE" \
+PIXELIGHT_STORE_PASSWORD="$STORE_PASSWORD" \
+PIXELIGHT_KEY_ALIAS="$KEY_ALIAS" \
+PIXELIGHT_KEY_PASSWORD="$KEY_PASSWORD" \
   ./gradlew --no-daemon :app:assembleRelease
 
 cleanup
@@ -121,7 +121,7 @@ VERSION="$($AAPT2 dump badging "$APK" \
 
 STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
 DEST_DIR="$OUTPUT_ROOT/v$VERSION"
-DEST="$DEST_DIR/HiLight-Studio-v${VERSION}-experimental-signed-${STAMP}.apk"
+DEST="$DEST_DIR/PixeLight-v${VERSION}-experimental-signed-${STAMP}.apk"
 mkdir -p "$DEST_DIR"
 chmod 700 "$OUTPUT_ROOT" "$DEST_DIR"
 cp "$APK" "$DEST"

@@ -13,8 +13,8 @@
 <resources>
 
     <!-- Compact project attribution at the top of Settings. The whole card opens the profile. -->
-    <string name="setup_attribution">Made with passion and care by Dhananjay Tech</string>
-    <string name="setup_attribution_external">Opens Dhananjay Tech on X</string>
+    <string name="setup_attribution">Based on HiLight Studio by Dhananjay Bhosale and contributors (MIT)</string>
+    <string name="setup_version">Version %1$s</string>
 
     <!-- Auto-off. The trailing readout and the slider badge both come from the shared duration
          strings, so only the prose is here. -->
@@ -114,8 +114,6 @@
     <string name="setup_state_needed">needed</string>
     <string name="setup_notif_body">Lets rules see which app notified you.</string>
     <string name="setup_open_notif_access">Open notification access</string>
-    <string name="setup_inspector_body">Shows what HiLight reads from each notification, without message text.</string>
-    <string name="setup_inspector_button">Notification inspector</string>
 
     <!-- The remembered chat names, which exist so per-contact rules need no typing. Said two ways
          because an empty list has nothing to count. -->
@@ -137,23 +135,11 @@
     <string name="setup_appearance_title">Appearance</string>
     <string name="setup_wallpaper_colours">Wallpaper colours</string>
 
-    <!-- Manual GitHub update check -->
-    <string name="setup_updates_title">Updates</string>
-    <string name="setup_updates_installed">Installed %1$s</string>
-    <string name="setup_updates_body">Check GitHub for a newer experimental release.</string>
-    <string name="setup_updates_check">Check for updates</string>
-    <string name="setup_updates_checking">Checking GitHub…</string>
-    <string name="setup_updates_available">Version %1$s is available.</string>
-    <string name="setup_updates_view_release">View release</string>
-    <string name="setup_updates_check_again">Check again</string>
-    <string name="setup_updates_current">You are up to date.</string>
-    <string name="setup_updates_none">No published releases were found.</string>
-    <string name="setup_updates_failed">Couldn\'t check for updates.</string>
 
     <!-- The self test posts a real notification from this app, so the channel name is seen in the
          system's own notification settings as well. -->
     <string name="setup_test_title">End-to-end test</string>
-    <string name="setup_test_body">Add a rule for HiLight Studio first.</string>
+    <string name="setup_test_body">Add a rule for PixeLight first.</string>
     <string name="setup_test_button">Post test notification</string>
     <string name="setup_test_delay_button">Post in 5 seconds</string>
     <string name="setup_test_countdown">Posting in %1$ds…</string>

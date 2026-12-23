@@ -1,0 +1,1 @@
+PixeLight stuurt de acht HiLight-leds aan op compatibele Pixel 11 Pro-toestellen met Android 17. Deze experimentele versie is gericht op de Pixel 11 Pro XL. Verbind de renderer via ADB of Shizuku en kies patronen, kleuren en lokale meldingsregels.

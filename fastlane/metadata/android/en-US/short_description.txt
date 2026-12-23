@@ -1,1 +1,1 @@
-Control the HiLight LED array on supported Pixel 11 Pro devices
+Local control of the Pixel HiLight LEDs

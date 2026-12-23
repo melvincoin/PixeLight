@@ -1,0 +1,7 @@
+<resources>
+    <string name="service_watcher_channel_name">HiLight のバックグラウンド監視</string>
+    <string name="service_watcher_title">PixeLight</string>
+    <string name="service_watcher_text">点灯ルールのあるアプリを監視中</string>
+    <string name="service_watcher_text_face_down">端末が伏せられているか監視中</string>
+    <string name="service_watcher_text_both">点灯ルールのアプリと端末の向きを監視中</string>
+</resources>

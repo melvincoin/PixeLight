@@ -13,9 +13,8 @@
 
     <!-- Compact project attribution at the top of Settings. -->
     <!-- "Made with passion and care by Dhananjay Tech" -->
-    <string name="setup_attribution">Dhananjay Tech が情熱と心を込めて作りました</string>
-    <!-- "Opens Dhananjay Tech on X" -->
-    <string name="setup_attribution_external">X で Dhananjay Tech を開きます</string>
+    <string name="setup_attribution">HiLight Studio（Dhananjay Bhosale と貢献者、MIT）をもとに開発</string>
+    <string name="setup_version">バージョン %1$s</string>
 
     <!-- Auto-off -->
     <!-- "Auto-off" -->
@@ -173,10 +172,6 @@
     <string name="setup_notif_body">どのアプリから通知が届いたかをルールが判別できるようになります。</string>
     <!-- "Open notification access" -->
     <string name="setup_open_notif_access">通知へのアクセスを開く</string>
-    <!-- "Shows what HiLight reads from each notification. No message text." -->
-    <string name="setup_inspector_body">各通知から HiLight が読み取る内容を、本文なしで表示します。</string>
-    <!-- "Notification inspector" -->
-    <string name="setup_inspector_button">通知インスペクター</string>
 
     <!-- The remembered chat names -->
     <!-- "No chats remembered yet. Chats are listed here so per-contact rules need no typing." -->
@@ -213,34 +208,12 @@
     <string name="setup_wallpaper_colours">壁紙の色</string>
 
     <!-- Manual GitHub update check -->
-    <!-- "Updates" -->
-    <string name="setup_updates_title">アップデート</string>
-    <!-- "Installed %1$s" -->
-    <string name="setup_updates_installed">インストール済み %1$s</string>
-    <!-- "Check GitHub for a newer experimental release." -->
-    <string name="setup_updates_body">GitHub で新しい試験版リリースを確認します。</string>
-    <!-- "Check for updates" -->
-    <string name="setup_updates_check">アップデートを確認</string>
-    <!-- "Checking GitHub…" -->
-    <string name="setup_updates_checking">GitHub を確認中…</string>
-    <!-- "Version %1$s is available." -->
-    <string name="setup_updates_available">バージョン %1$s を利用できます。</string>
-    <!-- "View release" -->
-    <string name="setup_updates_view_release">リリースを見る</string>
-    <!-- "Check again" -->
-    <string name="setup_updates_check_again">再確認</string>
-    <!-- "You are up to date." -->
-    <string name="setup_updates_current">最新版です。</string>
-    <!-- "No published releases were found." -->
-    <string name="setup_updates_none">公開済みのリリースが見つかりません。</string>
-    <!-- "Could not check for updates. Check your connection and try again." -->
-    <string name="setup_updates_failed">アップデートを確認できませんでした。</string>
 
     <!-- The self test. The channel name is also seen in the system's notification settings. -->
     <!-- "End-to-end test" -->
     <string name="setup_test_title">通し動作テスト</string>
-    <!-- "Posts a notification from this app. Add a rule for HiLight Studio first." -->
-    <string name="setup_test_body">先に HiLight Studio のルールを追加してください。</string>
+    <!-- "Posts a notification from this app. Add a rule for PixeLight first." -->
+    <string name="setup_test_body">先に PixeLight のルールを追加してください。</string>
     <!-- "Post test notification" -->
     <string name="setup_test_button">テスト通知を送信</string>
     <!-- "Post in 5 seconds" -->
