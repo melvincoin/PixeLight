@@ -1,6 +1,6 @@
 # Bouwen
 
-Open de projectmap in Android Studio en selecteer JDK 21 voor Gradle. Installeer SDK Platform 37.0, Build Tools 36.1.0, Platform Tools en de Android SDK Command-line Tools. Gradle 9.7.1 komt via de meegeleverde Wrapper. De eerste build downloadt ontwikkeldependencies.
+Open de projectmap in Android Studio Quail 2 (2026.1.2) of een nieuwere versie met ondersteuning voor AGP 9.3.2. Selecteer JDK 21 voor Gradle. Installeer SDK Platform 37.0, Build Tools 36.1.0, Platform Tools en de Android SDK Command-line Tools. Gradle 9.7.1 komt via de meegeleverde Wrapper. De eerste build downloadt ontwikkeldependencies. [Compatibiliteit van Android Studio en AGP](https://developer.android.com/build/releases/about-agp#android_gradle_plugin_and_android_studio_compatibility)
 
 Windows PowerShell, met de standaardpaden van Android Studio:
 
