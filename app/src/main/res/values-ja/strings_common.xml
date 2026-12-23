@@ -165,7 +165,6 @@
     <!-- "Keep it short" — declining the longer duration, so it reads as "leave it as it is" -->
     <string name="common_keep_it_short">短いままにする</string>
     <!-- "none" — stands in for a field the app left empty, so it is lower case in English -->
-    <string name="common_none">なし</string>
     <!-- "I understand" -->
     <string name="common_i_understand">理解しました</string>
     <!-- "off" -->

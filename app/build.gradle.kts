@@ -95,3 +95,11 @@ dependencies {
     // implementation for preference/state round-trip tests and is not packaged in the APK.
     testImplementation("org.json:json:20240303")
 }
+
+// Linux CI always exercises the full suite, including host process and lock tests.
+tasks.withType<Test>().configureEach {
+    if (System.getProperty("os.name") != "Linux") {
+        useJUnit { excludeCategories("nl.linkedtoday.pixellight.LinuxHost") }
+        doFirst { logger.lifecycle("LinuxHost tests run separately on Linux CI") }
+    }
+}

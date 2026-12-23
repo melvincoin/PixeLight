@@ -332,7 +332,7 @@ class Store private constructor(private val app: Context) {
     )
     val transport: StateFlow<Transport> = _transport.asStateFlow()
 
-    private val _dynamicColor = MutableStateFlow(prefs.getBoolean("dynamicColor", true))
+    private val _dynamicColor = MutableStateFlow(prefs.getBoolean("dynamicColor", false))
     val dynamicColor: StateFlow<Boolean> = _dynamicColor.asStateFlow()
 
     private val _enabled = MutableStateFlow(prefs.getBoolean("enabled", false))
@@ -1002,11 +1002,11 @@ class Store private constructor(private val app: Context) {
         pushCurrent(arm = false)
     }
 
-    fun savePreset(name: String) {
+    fun savePreset(name: String, look: Ambient = _ambient.value) {
         // The caller supplies the fallback name: it is user-visible text, and only a composable can
         // resolve it from resources. An empty name arriving here would be a bug in that caller.
         val clean = name.trim()
-        _presets.value = _presets.value.filterNot { it.name == clean } + Preset(clean, _ambient.value)
+        _presets.value = _presets.value.filterNot { it.name == clean } + Preset(clean, look)
         persistPresets()
     }
 

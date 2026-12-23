@@ -234,13 +234,11 @@ fun SetupScreen(store: Store) {
         else Toast.makeText(ctx.applicationContext, warning, Toast.LENGTH_LONG).show()
     }
 
-    LaunchedEffect(Unit) {
-        while (true) {
+    androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
             notifAccess = hasNotificationAccess(ctx)
             usageAccess = ForegroundWatcher.hasUsageAccess(ctx)
             store.shizuku.refresh()
-            delay(1500)
-        }
+            onPauseOrDispose { }
     }
 
     PixelCard(tone = 0) {

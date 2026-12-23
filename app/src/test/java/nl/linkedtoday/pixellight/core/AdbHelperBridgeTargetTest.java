@@ -80,6 +80,7 @@ public final class AdbHelperBridgeTargetTest {
         assertFalse(AdbHelper.ownerMatchesUid("adb", 0));
     }
 
+    @org.junit.experimental.categories.Category(nl.linkedtoday.pixellight.LinuxHost.class)
     @Test
     public void singletonClaimRejectsOverlapAndIsKernelReleasedOnClose() throws Exception {
         File lockFile = File.createTempFile("hilight-renderer-", ".lock");
@@ -103,6 +104,7 @@ public final class AdbHelperBridgeTargetTest {
         }
     }
 
+    @org.junit.experimental.categories.Category(nl.linkedtoday.pixellight.LinuxHost.class)
     @Test
     public void singletonClaimRefusesSymbolicLink() throws Exception {
         File target = File.createTempFile("hilight-renderer-target-", ".lock");

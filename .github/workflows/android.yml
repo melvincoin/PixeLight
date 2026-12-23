@@ -2,10 +2,10 @@ name: PixeLight Android
 
 on:
   push:
-    branches: [main, feature/pixelight-foundation]
+    branches: [main, feature/pixelight-foundation, feature/pixelight-ui]
     paths: ['app/**', 'core/**', 'gradle/**', '*.gradle.kts', 'gradle.properties', 'gradlew*', 'scripts/**', '.github/workflows/android.yml']
   pull_request:
-    branches: [main, feature/pixelight-foundation]
+    branches: [main, feature/pixelight-foundation, feature/pixelight-ui]
     paths: ['app/**', 'core/**', 'gradle/**', '*.gradle.kts', 'gradle.properties', 'gradlew*', 'scripts/**', '.github/workflows/android.yml']
   workflow_dispatch:
     inputs:

@@ -54,6 +54,7 @@ class RootCommandTest {
         return process.exitValue() to signals.readText()
     }
 
+    @org.junit.experimental.categories.Category(LinuxHost::class)
     @Test
     fun `scanning unrelated processes does not fork a command per process`() {
         val proc = temporary.newFolder()
@@ -73,6 +74,7 @@ class RootCommandTest {
         assertEquals("ordinary processes must not consume the stop deadline spawning tr", "", calls.readText())
     }
 
+    @org.junit.experimental.categories.Category(LinuxHost::class)
     @Test
     fun `kernel threads with no executable do not fork readlink during the scan`() {
         // Issue #19: a Pixel has hundreds of kernel threads, each with an empty cmdline. One
@@ -93,6 +95,7 @@ class RootCommandTest {
         assertEquals("", calls.readText())
     }
 
+    @org.junit.experimental.categories.Category(LinuxHost::class)
     @Test
     fun `a renderer that ignores term is killed only after the grace period`() {
         // TERM is recorded but the fixture process survives; only KILL removes it.
@@ -106,6 +109,7 @@ class RootCommandTest {
         assertTrue("TERM must get its grace period, took $seconds s", seconds >= 3.5)
     }
 
+    @org.junit.experimental.categories.Category(LinuxHost::class)
     @Test
     fun `a renderer that survives kill is reported as stuck within the deadline`() {
         val survives = "kill() { printf '%s\\n' \"\$*\" >> \"\$signals\"; return 0; }; "
@@ -114,6 +118,7 @@ class RootCommandTest {
         assertEquals("-TERM 4321\n-KILL 4321\n", signals)
     }
 
+    @org.junit.experimental.categories.Category(LinuxHost::class)
     @Test
     fun `an exited renderer left as a zombie counts as stopped`() {
         // A zombie keeps /proc/<pid> with an empty cmdline until its parent reaps it.
@@ -125,6 +130,7 @@ class RootCommandTest {
         assertEquals("-TERM 4321\n", signals)
     }
 
+    @org.junit.experimental.categories.Category(LinuxHost::class)
     @Test
     fun `an exiting renderer with no argv and no executable left is not reported as stuck`() {
         // After TERM the kernel has released its memory: argv reads empty and exe is gone, but
@@ -160,6 +166,7 @@ class RootCommandTest {
         assertEquals("/system/bin/sh -c $quoted", RootCommand.stop(4321, "root", "root-1"))
     }
 
+    @org.junit.experimental.categories.Category(LinuxHost::class)
     @Test
     fun `outer POSIX shell cannot change cleanup reader or bypass ownership checks`() {
         org.junit.Assume.assumeTrue(java.io.File("/bin/dash").canExecute())
@@ -177,6 +184,7 @@ class RootCommandTest {
         "app_process", "/", "nl.linkedtoday.pixellight.core.AdbHelper", "--owner", "root", "--instance", instance,
     )
 
+    @org.junit.experimental.categories.Category(LinuxHost::class)
     @Test
     fun `scan rejects surviving helper for every app process executable spelling`() {
         for (executable in listOf("app_process", "/system/bin/app_process32", "/system/bin/app_process64")) {
@@ -188,6 +196,7 @@ class RootCommandTest {
         }
     }
 
+    @org.junit.experimental.categories.Category(LinuxHost::class)
     @Test
     fun `empty cmdline for app process still blocks recovery`() {
         val (code, signals) = runStop(
@@ -197,6 +206,7 @@ class RootCommandTest {
         assertEquals("", signals)
     }
 
+    @org.junit.experimental.categories.Category(LinuxHost::class)
     @Test
     fun `other app process classes and helper names inside unrelated arguments are harmless`() {
         val (code, signals) = runStop(mapOf(
@@ -208,6 +218,7 @@ class RootCommandTest {
         assertEquals("", signals)
     }
 
+    @org.junit.experimental.categories.Category(LinuxHost::class)
     @Test
     fun `legacy helper without instance is stopped only through the legacy identity path`() {
         val legacy = listOf("app_process", "/", "nl.linkedtoday.pixellight.core.AdbHelper", "--owner", "root", "--dir", "/bridge")
@@ -216,6 +227,7 @@ class RootCommandTest {
         assertEquals("-TERM 4321\n", signals)
     }
 
+    @org.junit.experimental.categories.Category(LinuxHost::class)
     @Test
     fun `expired renderer pid reused by an unrelated process is not killed or a permanent blocker`() {
         val (code, signals) = runStop(mapOf(4321 to listOf("other-application")))
@@ -223,6 +235,7 @@ class RootCommandTest {
         assertEquals("", signals)
     }
 
+    @org.junit.experimental.categories.Category(LinuxHost::class)
     @Test
     fun `reused pid does not authorize stopping a different helper instance`() {
         val (code, signals) = runStop(mapOf(4321 to helper("root-10")))
@@ -230,6 +243,7 @@ class RootCommandTest {
         assertEquals("", signals)
     }
 
+    @org.junit.experimental.categories.Category(LinuxHost::class)
     @Test
     fun `a different surviving helper still blocks recovery after pid reuse`() {
         val (code, signals) = runStop(mapOf(
@@ -239,6 +253,7 @@ class RootCommandTest {
         assertEquals("", signals)
     }
 
+    @org.junit.experimental.categories.Category(LinuxHost::class)
     @Test
     fun `an unreadable or empty identity cannot prove exit`() {
         // A live user process with an executable but no readable argv could still be the helper.
@@ -247,6 +262,7 @@ class RootCommandTest {
         assertEquals("", signals)
     }
 
+    @org.junit.experimental.categories.Category(LinuxHost::class)
     @Test
     fun `a renderer that already exited as a zombie does not block every retry`() {
         // Seen as an empty cmdline before any signal. It holds no binder session.
@@ -257,6 +273,7 @@ class RootCommandTest {
         assertEquals("", signals)
     }
 
+    @org.junit.experimental.categories.Category(LinuxHost::class)
     @Test
     fun `a stale pid reused by a kernel thread is neither signalled nor a blocker`() {
         val (code, signals) = runStop(mapOf(4321 to emptyList()), states = mapOf(4321 to 'S'))
@@ -264,6 +281,7 @@ class RootCommandTest {
         assertEquals("", signals)
     }
 
+    @org.junit.experimental.categories.Category(LinuxHost::class)
     @Test
     fun `a renderer that exits between identity check and term still counts as stopped`() {
         val exitsFirst = "kill() { printf '%s\\n' \"\$*\" >> \"\$signals\"; " +
@@ -273,6 +291,7 @@ class RootCommandTest {
         assertEquals("-TERM 4321\n", signals)
     }
 
+    @org.junit.experimental.categories.Category(LinuxHost::class)
     @Test
     fun `the exact renderer receives term before recovery succeeds`() {
         val (code, signals) = runStop(mapOf(4321 to helper("root-1")))
@@ -298,6 +317,7 @@ class RootCommandTest {
         assertFalse(start.contains("pm path"))
     }
 
+    @org.junit.experimental.categories.Category(LinuxHost::class)
     @Test
     fun `missing current APK cannot silently launch a renderer from another installed edition`() {
         val missing = java.io.File(temporary.newFolder(), "missing.apk").absolutePath

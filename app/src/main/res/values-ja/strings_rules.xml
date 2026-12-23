@@ -81,7 +81,6 @@
     <!-- "While open" — the same wording setup_usage_body quotes as 「アプリ表示中」ルール -->
     <string name="rules_trigger_foreground">アプリ表示中</string>
     <!-- "Each app can have one notification rule and one while-open rule." -->
-    <string name="rules_trigger_pair_hint">アプリごとに通知時ルールと表示中ルールを 1 つずつ設定できます。</string>
     <!-- "This app already has notification and while-open rules." -->
     <string name="rules_both_triggers_exist">このアプリには通知時と表示中のルールがすでにあります。</string>
     <!-- "Copy settings to another app" -->
