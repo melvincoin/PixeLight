@@ -1,6 +1,5 @@
 package nl.linkedtoday.pixellight
 
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -14,7 +13,6 @@ fun DeviceSignalsSection(store: Store, showTitle: Boolean = true) {
     val settings by store.deviceSignals.settings.collectAsStateWithLifecycle()
     if (showTitle) SectionTitle(stringResource(R.string.device_signals_title))
     PixelCard {
-        Text(stringResource(R.string.device_signals_description), style = MaterialTheme.typography.bodySmall)
         ToggleRow(stringResource(R.string.device_signals_charging), settings.chargingEnabled) {
             store.deviceSignals.updateSettings { s -> s.copy(chargingEnabled = it) }
         }
@@ -22,10 +20,9 @@ fun DeviceSignalsSection(store: Store, showTitle: Boolean = true) {
             ToggleRow(stringResource(R.string.device_signals_gauge), settings.chargingGauge) {
                 store.deviceSignals.updateSettings { s -> s.copy(chargingGauge = it) }
             }
-            Text(stringResource(if (settings.chargingGauge) R.string.device_signals_gauge_description else R.string.device_signals_charging_description), style = MaterialTheme.typography.bodySmall)
             if (!settings.chargingGauge) {
                 Text(stringResource(R.string.device_signals_charging_style))
-                PatternCarousel(
+                EffectChooser(
                     selected = settings.chargingPattern,
                     options = chargingPatterns,
                     onSelect = { pattern -> store.deviceSignals.updateSettings { it.copy(chargingPattern = pattern) } },
@@ -49,16 +46,14 @@ fun DeviceSignalsSection(store: Store, showTitle: Boolean = true) {
             store.deviceSignals.updateSettings { s -> s.copy(dndEnabled = it) }
         }
         if (settings.dndEnabled) {
-            Text(stringResource(R.string.device_signals_dnd_description), style = MaterialTheme.typography.bodySmall)
             ColorPicker(settings.dndColor, { color -> store.deviceSignals.updateSettings { it.copy(dndColor = color) } })
         }
         ToggleRow(stringResource(R.string.device_signals_calls), settings.callsEnabled) {
             store.deviceSignals.updateSettings { s -> s.copy(callsEnabled = it) }
         }
         if (settings.callsEnabled) {
-            Text(stringResource(R.string.device_signals_calls_description), style = MaterialTheme.typography.bodySmall)
             Text(stringResource(R.string.device_signals_call_style))
-            PatternCarousel(
+            EffectChooser(
                 selected = settings.callPattern,
                 options = callPatterns,
                 onSelect = { pattern -> store.deviceSignals.updateSettings { it.copy(callPattern = pattern) } },
@@ -66,6 +61,13 @@ fun DeviceSignalsSection(store: Store, showTitle: Boolean = true) {
             if (settings.callPattern != Pattern.RAINBOW) {
                 ColorPicker(settings.callColor, { color -> store.deviceSignals.updateSettings { it.copy(callColor = color) } })
             }
+        }
+        Disclosure(stringResource(R.string.more_info)) {
+            Caption(stringResource(R.string.device_signals_description))
+            Caption(stringResource(if (settings.chargingGauge) R.string.device_signals_gauge_description
+                else R.string.device_signals_charging_description))
+            Caption(stringResource(R.string.device_signals_dnd_description))
+            Caption(stringResource(R.string.device_signals_calls_description))
         }
     }
 }

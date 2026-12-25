@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="device_signals_title">Device signals</string>
-    <string name="device_signals_description">DND and calls need notification access, and quiet hours and battery limits still apply.</string>
-    <string name="device_signals_charging">Charging indicator</string>
-    <string name="device_signals_gauge">Show battery level instead</string>
+    <string name="device_signals_description">Calls and Do Not Disturb require notification access.</string>
+    <string name="device_signals_charging">Charging</string>
+    <string name="device_signals_gauge">Show battery level</string>
     <string name="device_signals_gauge_description">Shows the battery level on the eight lights for 2 seconds when you plug in or reach your charged level.</string>
     <string name="device_signals_charging_description">Plays your style for 2 seconds every 15 seconds while charging, then a steady color once charged.</string>
     <string name="device_signals_charging_style">Charging style</string>

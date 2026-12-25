@@ -13,10 +13,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -28,13 +24,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material.icons.rounded.BatteryChargingFull
 import androidx.compose.material.icons.rounded.BugReport
-import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material3.Icon
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -51,18 +46,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -153,7 +141,7 @@ const val ADB_COMMAND_CMD =
         "--instance ${'$'}instance --exclusive > /data/local/tmp/pixelight.log 2>&1 &\""
 
 @Composable
-fun SetupScreen(store: Store, automation: Boolean = false) {
+fun SetupScreen(store: Store, automation: Boolean = false, openConnection: Boolean = false, opened: () -> Unit = {}) {
     val ctx = LocalContext.current
     val resources = LocalResources.current
     val status by store.status.collectAsStateWithLifecycle()
@@ -247,467 +235,459 @@ fun SetupScreen(store: Store, automation: Boolean = false) {
         RootBackend.State.RUNNING,
     )
     val rendererConnected = store.isRendererConnectedForUi(status)
-    val connectionNeedsAttention = !rendererConnected
-    val lightingPause = glowSuppression ?: pauseSuppression
 
-    if (!automation) SettingsCategory(
-        key = "app",
-        title = stringResource(R.string.setup_appearance_title),
-        icon = Icons.Rounded.Settings,
-    ) {
-        PixelCard {
-            AppearanceSettings()
-            ToggleRow(stringResource(R.string.setup_wallpaper_colours), dynamicColor) {
-                store.setDynamicColor(it)
+    val studio = LocalStudio.current
+    val method by store.activeTransport.collectAsStateWithLifecycle()
+    if (!automation) {
+        SettingsCategory(R.string.setup_appearance_title, Icons.Rounded.Palette, stringResource(studio.appearance.title)) {
+            PixelCard {
+                AppearanceSettings()
+                ToggleRow(stringResource(R.string.setup_wallpaper_colours), dynamicColor, onChange = store::setDynamicColor)
             }
         }
-
-        PixelCard {
-            SectionTitle(stringResource(R.string.setup_priority_title))
-            Caption(stringResource(R.string.setup_priority_body))
-            PixelSlider(
-                stringResource(R.string.setup_priority_label),
-                priority.toFloat(),
-                -10f..10f,
-                { store.setPriority(it.toInt()) },
-            ) { it.toInt().toString() }
+        SettingsCategory(R.string.language, Icons.Rounded.Language, resources.configuration.locales[0].displayLanguage) {
+            PixelCard { LanguageSettings() }
         }
-    }
+        SettingsCategory(R.string.new_defaults, Icons.Rounded.Tune, formatDuration(studio.duration)) {
+            PixelCard { RuleDefaults() }
+        }
+        SettingsCategory(R.string.setup_category_connection, Icons.Rounded.Link,
+            if (rendererConnected) stringResource(method.labelRes) else stringResource(R.string.setup_category_needs_attention),
+            openConnection, opened) {
+            if (rootPresent) {
+                PixelCard(tone = 2) {
+                    SectionTitle(
+                        stringResource(R.string.setup_root_title),
+                        trailing = {
+                            LivePill(
+                                stringResource(
+                                    if (rootState == RootBackend.State.RUNNING)
+                                        R.string.setup_root_active else R.string.setup_root_available
+                                ),
+                                ok = rootState == RootBackend.State.RUNNING && rendererConnected,
+                            )
+                        },
+                    )
+                    Caption(
+                        stringResource(
+                            when (rootState) {
+                                RootBackend.State.AVAILABLE -> if (masterEnabled && !rendererConnected)
+                                    R.string.setup_root_disconnected_body else R.string.setup_root_available_body
+                                RootBackend.State.REQUESTING -> R.string.setup_root_requesting_body
+                                RootBackend.State.STARTING -> R.string.setup_root_starting_body
+                                else -> R.string.setup_root_active_body
+                            }
+                        )
+                    )
+                    if (rootState == RootBackend.State.AVAILABLE) {
+                        if (store.root.errorText() != null) Caption(stringResource(R.string.setup_root_error_body))
+                    }
+                    if (rootRetryVisible(rootState, rendererConnected)) {
+                        Caption(stringResource(R.string.setup_led_cleanup_renderer_unavailable))
+                        TextButton(onClick = store::retryRoot) {
+                            ButtonLabel(stringResource(R.string.setup_root_retry))
+                        }
+                    }
+                }
+            } else {
+                PixelCard(tone = 2) {
+                    SectionTitle(stringResource(R.string.setup_privileged_title))
+                    val selectable = listOf(Transport.AUTO, Transport.SHIZUKU, Transport.ADB)
+                    androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(Gap)) {
+                        selectable.forEach { option ->
+                            Choice(stringResource(option.labelRes), option == transport) { store.setTransport(option) }
+                        }
+                    }
+                    if (rootState == RootBackend.State.DENIED || rootState == RootBackend.State.ERROR) {
+                        Caption(
+                            stringResource(R.string.setup_root_error_body)
+                        )
+                        TextButton(onClick = store::retryRoot) {
+                            ButtonLabel(stringResource(R.string.setup_root_retry))
+                        }
+                    }
+                }
 
-    if (!automation) SettingsCategory(
-        key = "connection",
-        title = stringResource(R.string.setup_category_connection),
-        icon = Icons.Rounded.Link,
-        initiallyExpanded = connectionNeedsAttention,
-        trailing = {
-            LivePill(
-                stringResource(
-                    if (connectionNeedsAttention) R.string.setup_category_needs_attention
-                    else R.string.setup_category_connected
-                ),
-                ok = !connectionNeedsAttention,
-            )
-        },
-    ) {
-        if (rootPresent) {
-            PixelCard(tone = 2) {
+                AnimatedContent(
+                    targetState = transport,
+                    transitionSpec = { fadeIn(tween(180)).togetherWith(fadeOut(tween(120))) },
+                    label = "transportCards",
+                ) { t ->
+                    Column {
+                        if (t != Transport.ADB) ShizukuCard(store, shizukuState)
+                        if (t == Transport.ADB) AdbCard(ctx)
+                        if (t == Transport.AUTO) {
+                            Column(Modifier.padding(horizontal = Gutter)) {
+                                Disclosure(stringResource(Transport.ADB.labelRes)) {
+                                    Caption(stringResource(R.string.setup_transport_auto_note))
+                                    AdbCard(ctx)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            PixelCard {
+                ToggleRow(stringResource(R.string.shizuku_recovery_setting), notifyShizukuLoss) { enable ->
+                    if (enable && ctx.checkSelfPermission(notificationPermission) != PackageManager.PERMISSION_GRANTED) {
+                        requestRecoveryPermission.launch(notificationPermission)
+                    } else {
+                        store.setNotifyShizukuLoss(enable)
+                    }
+                }
+                Caption(stringResource(R.string.shizuku_recovery_help))
+            }
+
+            PixelCard {
                 SectionTitle(
-                    stringResource(R.string.setup_root_title),
+                    stringResource(R.string.setup_notif_title),
                     trailing = {
                         LivePill(
                             stringResource(
-                                if (rootState == RootBackend.State.RUNNING)
-                                    R.string.setup_root_active else R.string.setup_root_available
+                                if (notifAccess) R.string.setup_state_granted else R.string.setup_state_needed
                             ),
-                            ok = rootState == RootBackend.State.RUNNING && rendererConnected,
+                            notifAccess,
                         )
                     },
                 )
+                Caption(stringResource(R.string.setup_notif_body))
+                FilledTonalButton(
+                    onClick = { ctx.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) },
+                ) { ButtonLabel(stringResource(R.string.setup_open_notif_access)) }
+                // The chat picker's convenience comes from a list of real contact names held on the device,
+                // so there has to be a way to be rid of it without uninstalling. Rules keep their own copy of
+                // the name they match on, so clearing this list leaves working rules working.
                 Caption(
-                    stringResource(
-                        when (rootState) {
-                            RootBackend.State.AVAILABLE -> if (masterEnabled && !rendererConnected)
-                                R.string.setup_root_disconnected_body else R.string.setup_root_available_body
-                            RootBackend.State.REQUESTING -> R.string.setup_root_requesting_body
-                            RootBackend.State.STARTING -> R.string.setup_root_starting_body
-                            else -> R.string.setup_root_active_body
-                        }
-                    )
+                    if (conversations.isEmpty()) {
+                        stringResource(R.string.setup_chats_none)
+                    } else {
+                        stringResource(R.string.setup_chats_remembered, conversations.size)
+                    }
                 )
-                if (rootState == RootBackend.State.AVAILABLE) {
-                    if (store.root.errorText() != null) Caption(stringResource(R.string.setup_root_error_body))
-                }
-                if (rootRetryVisible(rootState, rendererConnected)) {
-                    Caption(stringResource(R.string.setup_led_cleanup_renderer_unavailable))
-                    TextButton(onClick = store::retryRoot) {
-                        ButtonLabel(stringResource(R.string.setup_root_retry))
-                    }
-                }
-            }
-        } else {
-            PixelCard(tone = 2) {
-                SectionTitle(stringResource(R.string.setup_privileged_title))
-                Caption(stringResource(R.string.setup_privileged_body))
-                val selectable = listOf(Transport.AUTO, Transport.SHIZUKU, Transport.ADB)
-                val transportLabels = selectable.associateWith { stringResource(it.labelRes) }
-                selectable.forEach { option ->
-                    androidx.compose.material3.FilterChip(
-                        selected = option == transport,
-                        onClick = { store.setTransport(option) },
-                        label = { Text(transportLabels.getValue(option)) },
-                    )
-                }
-                if (transport == Transport.AUTO) Caption(stringResource(R.string.setup_transport_auto_note))
-                if (rootState == RootBackend.State.DENIED || rootState == RootBackend.State.ERROR) {
-                    Caption(
-                        stringResource(R.string.setup_root_error_body)
-                    )
-                    TextButton(onClick = store::retryRoot) {
-                        ButtonLabel(stringResource(R.string.setup_root_retry))
+                if (conversations.isNotEmpty()) {
+                    TextButton(onClick = { forgetting = true }) {
+                        ButtonLabel(stringResource(R.string.setup_forget_chats_button))
                     }
                 }
             }
 
-            AnimatedContent(
-                targetState = transport,
-                transitionSpec = { fadeIn(tween(180)).togetherWith(fadeOut(tween(120))) },
-                label = "transportCards",
-            ) { t ->
-                Column {
-                    if (t != Transport.ADB) ShizukuCard(store, shizukuState)
-                    if (t != Transport.SHIZUKU) AdbCard(ctx)
+            PixelCard {
+                SectionTitle(
+                    stringResource(R.string.setup_usage_title),
+                    trailing = {
+                        LivePill(
+                            stringResource(
+                                if (usageAccess) R.string.setup_state_granted else R.string.setup_state_optional
+                            ),
+                            usageAccess,
+                        )
+                    },
+                )
+                Caption(stringResource(R.string.setup_usage_body))
+                FilledTonalButton(onClick = { ctx.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) }) {
+                    ButtonLabel(stringResource(R.string.setup_open_usage_access))
                 }
             }
         }
-
-        PixelCard {
-            ToggleRow(stringResource(R.string.shizuku_recovery_setting), notifyShizukuLoss) { enable ->
-                if (enable && ctx.checkSelfPermission(notificationPermission) != PackageManager.PERMISSION_GRANTED) {
-                    requestRecoveryPermission.launch(notificationPermission)
-                } else {
-                    store.setNotifyShizukuLoss(enable)
-                }
-            }
-            Caption(stringResource(R.string.shizuku_recovery_help))
-        }
-
-        PixelCard {
-            SectionTitle(
-                stringResource(R.string.setup_notif_title),
-                trailing = {
-                    LivePill(
-                        stringResource(
-                            if (notifAccess) R.string.setup_state_granted else R.string.setup_state_needed
-                        ),
-                        notifAccess,
-                    )
-                },
-            )
-            Caption(stringResource(R.string.setup_notif_body))
-            FilledTonalButton(
-                onClick = { ctx.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) },
-            ) { ButtonLabel(stringResource(R.string.setup_open_notif_access)) }
-            // The chat picker's convenience comes from a list of real contact names held on the device,
-            // so there has to be a way to be rid of it without uninstalling. Rules keep their own copy of
-            // the name they match on, so clearing this list leaves working rules working.
-            Caption(
-                if (conversations.isEmpty()) {
-                    stringResource(R.string.setup_chats_none)
-                } else {
-                    stringResource(R.string.setup_chats_remembered, conversations.size)
-                }
-            )
-            if (conversations.isNotEmpty()) {
-                TextButton(onClick = { forgetting = true }) {
-                    ButtonLabel(stringResource(R.string.setup_forget_chats_button))
-                }
-            }
-        }
-
-        PixelCard {
-            SectionTitle(
-                stringResource(R.string.setup_usage_title),
-                trailing = {
-                    LivePill(
-                        stringResource(
-                            if (usageAccess) R.string.setup_state_granted else R.string.setup_state_optional
-                        ),
-                        usageAccess,
-                    )
-                },
-            )
-            Caption(stringResource(R.string.setup_usage_body))
-            FilledTonalButton(onClick = { ctx.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) }) {
-                ButtonLabel(stringResource(R.string.setup_open_usage_access))
-            }
-        }
-    }
-
-    if (automation) SettingsCategory(
-        key = "lighting",
-        title = stringResource(R.string.setup_category_lighting),
-        icon = Icons.Rounded.Schedule,
-        trailing = { lightingPause?.let { LivePill(stringResource(it.shortRes), ok = false) } },
-    ) {
-        PixelCard(tone = 2) {
-            SectionTitle(
-                stringResource(R.string.setup_auto_off_title),
-                trailing = { Caption(formatDuration(timeoutMs)) },
-            )
-            Caption(stringResource(R.string.setup_auto_off_body))
-            Caption(stringResource(R.string.setup_auto_off_protection))
-            GatedDurationSlider(
-                label = stringResource(R.string.setup_stay_on_for),
-                valueMs = timeoutMs,
-                minMs = 5_000,
-                safeMaxMs = Limits.WARN_ABOVE_MS,
-                extendedMaxMs = Limits.AMBIENT_MAX_MS,
-                unlockLabel = stringResource(R.string.setup_allow_five_minutes),
-                warnFirst = stringResource(R.string.setup_warn_long_title) to
-                    stringResource(R.string.setup_warn_long_body),
-                warnSecond = stringResource(R.string.setup_warn_long_confirm_title) to
-                    stringResource(R.string.setup_warn_long_confirm_body),
-                onChange = { store.setAmbientTimeoutMs(it) },
-            )
-        }
-
-        PixelCard {
-            SectionTitle(
-                stringResource(R.string.setup_glow_conditions_title),
-                trailing = {
-                    glowSuppression?.let { LivePill(stringResource(it.shortRes), ok = false) }
-                },
-            )
-            ToggleRow(stringResource(R.string.setup_screen_off_only), screenOffOnly) {
-                store.setScreenOffOnly(it)
-            }
-            ToggleRow(
-                label = stringResource(R.string.setup_face_down_only),
-                checked = faceDownOnly,
-                // A restored setting still has to be switchable off on hardware without this sensor.
-                enabled = faceDownSensorAvailable || faceDownOnly,
-            ) { wanted ->
-                when {
-                    !wanted -> store.setFaceDownOnly(false)
-                    faceDownNoticeAccepted -> store.setFaceDownOnly(true)
-                    else -> confirmingFaceDown = true
-                }
-            }
-            Caption(stringResource(R.string.face_down_caution))
-            if (!faceDownSensorAvailable) {
-                Caption(stringResource(R.string.face_down_no_sensor))
-            } else if (faceDownOnly) {
-                Row(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    Caption(stringResource(R.string.face_down_status_label))
-                    LivePill(
-                        text = stringResource(
-                            when (faceDownState) {
-                                FaceDownState.INACTIVE -> R.string.face_down_state_inactive
-                                FaceDownState.STARTING -> R.string.face_down_state_starting
-                                FaceDownState.CHECKING -> R.string.face_down_state_checking
-                                FaceDownState.FACE_DOWN -> R.string.face_down_state_face_down
-                                FaceDownState.NOT_FACE_DOWN -> R.string.face_down_state_not_face_down
-                                FaceDownState.UNAVAILABLE -> R.string.face_down_state_unavailable
-                                FaceDownState.STALE -> R.string.face_down_state_stale
-                                FaceDownState.START_FAILED -> R.string.face_down_state_start_failed
-                            }
-                        ),
-                        ok = faceDownState == FaceDownState.FACE_DOWN,
-                    )
-                }
-            }
-        }
-
-        PixelCard {
-            SectionTitle(
-                stringResource(R.string.setup_pause_conditions_title),
-                trailing = {
-                    pauseSuppression?.let { LivePill(stringResource(it.shortRes), ok = false) }
-                },
-            )
-            ToggleRow(stringResource(R.string.suppression_quiet_hours), quietEnabled) {
-                store.setQuietHours(it)
-            }
-            if (quietEnabled) {
-                ToggleRow(stringResource(R.string.setup_quiet_by_day), quietByDay, onChange = store::setQuietByDay)
-                if (quietByDay) {
-                    Caption(stringResource(R.string.setup_quiet_by_day_note))
-                    val dayNames = java.text.DateFormatSymbols.getInstance().weekdays
-                    quietDays.forEachIndexed { day, window ->
-                        val calendarDay = (day + 1) % 7 + 1
-                        ToggleRow(dayNames[calendarDay], window.enabled) {
-                            store.setQuietDay(day, window.copy(enabled = it))
-                        }
-                        if (window.enabled) {
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                FilledTonalButton(
-                                    onClick = { pickTime(ctx, window.startMin) { store.setQuietDay(day, window.copy(startMin = it)) } },
-                                    modifier = Modifier.weight(1f),
-                                ) { ButtonLabel(stringResource(R.string.setup_quiet_from, clock(window.startMin))) }
-                                FilledTonalButton(
-                                    onClick = { pickTime(ctx, window.endMin) { store.setQuietDay(day, window.copy(endMin = it)) } },
-                                    modifier = Modifier.weight(1f),
-                                ) { ButtonLabel(stringResource(R.string.setup_quiet_until, clock(window.endMin))) }
-                            }
-                        }
-                    }
-                } else {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        FilledTonalButton(
-                            onClick = { pickTime(ctx, quietStart) { store.setQuietHours(true, startMin = it) } },
-                            modifier = Modifier.weight(1f),
-                        ) { ButtonLabel(stringResource(R.string.setup_quiet_from, clock(quietStart))) }
-                        FilledTonalButton(
-                            onClick = { pickTime(ctx, quietEnd) { store.setQuietHours(true, endMin = it) } },
-                            modifier = Modifier.weight(1f),
-                        ) { ButtonLabel(stringResource(R.string.setup_quiet_until, clock(quietEnd))) }
-                    }
-                }
-                ToggleRow(stringResource(R.string.setup_quiet_dim), quietDim) { store.setQuietDim(it) }
-                if (quietDim) {
-                    PixelSlider(
-                        stringResource(R.string.setup_dim_to),
-                        quietDimPct.toFloat(),
-                        2f..40f,
-                        { store.setQuietDim(true, it.toInt()) },
-                    ) { stringResource(R.string.setup_percent, it.toInt()) }
-                }
-            }
-            ToggleRow(stringResource(R.string.setup_respect_dnd), respectDnd) { store.setRespectDnd(it) }
-            ToggleRow(stringResource(R.string.setup_pause_saver), saverGuard) { store.setSaverGuard(it) }
-            ToggleRow(stringResource(R.string.setup_pause_low_battery), batteryGuard) {
-                store.setBatteryGuard(it)
-            }
-            if (batteryGuard) {
+        SettingsCategory(R.string.more_options, Icons.Rounded.Settings) {
+            PixelCard {
+                SectionTitle(stringResource(R.string.setup_priority_title))
+                InfoText(stringResource(R.string.setup_priority_body))
                 PixelSlider(
-                    stringResource(R.string.setup_pause_below),
-                    batteryMinPct.toFloat(),
-                    Limits.BATTERY_MIN_PCT.toFloat()..Limits.BATTERY_MAX_PCT.toFloat(),
-                    { store.setBatteryGuard(true, it.toInt()) },
-                ) { stringResource(R.string.setup_percent, it.toInt()) }
-                Caption(stringResource(R.string.setup_battery_note))
+                    stringResource(R.string.setup_priority_label),
+                    priority.toFloat(),
+                    -10f..10f,
+                    { store.setPriority(it.toInt()) },
+                ) { it.toInt().toString() }
             }
         }
-    }
+        SettingsCategory(R.string.setup_category_troubleshooting, Icons.Rounded.BugReport) {
+            PixelCard {
+                Connection(store)
+                if (rendererConnected) {
+                    Caption(stringResource(R.string.live_renderer_pid, status.pid,
+                        stringResource(if (status.sessionOpen) R.string.live_session_open else R.string.live_session_closed)))
+                    Caption(stringResource(R.string.live_safety_countdown, status.ambientRemainingMs / 1000, status.dutyPct))
+                }
+                DiagnosticTests(store)
+            }
+            PixelCard {
+                SectionTitle(stringResource(R.string.setup_test_title))
+                Caption(stringResource(R.string.setup_test_body))
+                selfTestWarning?.let { Caption(it) }
+                androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Gap)) {
+                    FilledTonalButton(
+                        onClick = {
+                            if (ctx.checkSelfPermission(notificationPermission) != PackageManager.PERMISSION_GRANTED) {
+                                requestTestPermission.launch(notificationPermission)
+                            } else postSelfTest()
+                        },
+                        enabled = selfTestCountdown == 0,
+                    ) {
+                        ButtonLabel(stringResource(R.string.setup_test_button))
+                    }
+                    TextButton(
+                        onClick = {
+                            // State changes synchronously, so a second queued tap cannot launch another job
+                            // before Compose has redrawn the disabled button.
+                            if (selfTestCountdown != 0) return@TextButton
+                            if (ctx.checkSelfPermission(notificationPermission) != PackageManager.PERMISSION_GRANTED) {
+                                requestTestPermission.launch(notificationPermission)
+                                return@TextButton
+                            }
+                            val warning = testWarning(true)
+                            selfTestWarning = warning
+                            if (warning != null) {
+                                Toast.makeText(ctx.applicationContext, warning, Toast.LENGTH_LONG).show()
+                                return@TextButton
+                            }
+                            selfTestCountdown = 5
+                            setupScope.launch {
+                                try {
+                                    for (remaining in 5 downTo 1) {
+                                        selfTestCountdown = remaining
+                                        delay(1_000)
+                                    }
+                                    postSelfTest()
+                                } finally {
+                                    selfTestCountdown = 0
+                                }
+                            }
+                        },
+                        enabled = selfTestCountdown == 0,
+                    ) {
+                        ButtonLabel(
+                            if (selfTestCountdown > 0) {
+                                stringResource(R.string.setup_test_countdown, selfTestCountdown)
+                            } else {
+                                stringResource(R.string.setup_test_delay_button)
+                            }
+                        )
+                    }
+                }
+            }
 
-    if (automation) SettingsCategory(
-        key = "signals",
-        title = stringResource(R.string.device_signals_title),
-        icon = Icons.Rounded.BatteryChargingFull,
-    ) {
-        DeviceSignalsSection(store, showTitle = false)
-    }
-
-    if (!automation) SettingsCategory(
-        key = "troubleshooting",
-        title = stringResource(R.string.setup_category_troubleshooting),
-        icon = Icons.Rounded.BugReport,
-    ) {
-        PixelCard {
-            SectionTitle(stringResource(R.string.setup_test_title))
-            Caption(stringResource(R.string.setup_test_body))
-            selfTestWarning?.let { Caption(it) }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            PixelCard(tone = 2) {
+                SectionTitle(stringResource(R.string.setup_led_diagnostics_title))
                 FilledTonalButton(
                     onClick = {
-                        if (ctx.checkSelfPermission(notificationPermission) != PackageManager.PERMISSION_GRANTED) {
-                            requestTestPermission.launch(notificationPermission)
-                        } else postSelfTest()
-                    },
-                    enabled = selfTestCountdown == 0,
-                    modifier = Modifier.weight(1f),
-                ) {
-                    ButtonLabel(stringResource(R.string.setup_test_button))
-                }
-                TextButton(
-                    onClick = {
-                        // State changes synchronously, so a second queued tap cannot launch another job
-                        // before Compose has redrawn the disabled button.
-                        if (selfTestCountdown != 0) return@TextButton
-                        if (ctx.checkSelfPermission(notificationPermission) != PackageManager.PERMISSION_GRANTED) {
-                            requestTestPermission.launch(notificationPermission)
-                            return@TextButton
-                        }
-                        val warning = testWarning(true)
-                        selfTestWarning = warning
-                        if (warning != null) {
-                            Toast.makeText(ctx.applicationContext, warning, Toast.LENGTH_LONG).show()
-                            return@TextButton
-                        }
-                        selfTestCountdown = 5
                         setupScope.launch {
-                            try {
-                                for (remaining in 5 downTo 1) {
-                                    selfTestCountdown = remaining
-                                    delay(1_000)
-                                }
-                                postSelfTest()
-                            } finally {
-                                selfTestCountdown = 0
+                            val lifecycle = store.lifecycleDiagnostics()
+                            val root = store.root.diagnostics()
+                            val gates = store.gateDiagnostics(hasNotificationAccess(ctx))
+                            val shizuku = withContext(Dispatchers.IO) { store.shizuku.diagnostics() }
+                            val payload = withContext(Dispatchers.IO) {
+                                val snapshot = store.freshRendererStatusSnapshot()
+                                RendererDiagnostics.format(
+                                    status = snapshot.status,
+                                    selectedTransport = snapshot.selectedTransport,
+                                    activeTransport = snapshot.activeTransport,
+                                    appVersionName = BuildConfig.VERSION_NAME,
+                                    appVersionCode = BuildConfig.VERSION_CODE.toLong(),
+                                    deviceModel = Build.MODEL,
+                                    buildId = Build.ID,
+                                    sdkInt = Build.VERSION.SDK_INT,
+                                    capturedAtEpochMs = snapshot.capturedAtEpochMs,
+                                    root = root,
+                                    lifecycle = lifecycle,
+                                    shizuku = shizuku,
+                                    gates = gates,
+                                )
                             }
+                            copy(ctx, payload, R.string.setup_led_diagnostics_copied)
                         }
                     },
-                    enabled = selfTestCountdown == 0,
-                    modifier = Modifier.weight(1f),
+                ) {
+                    ButtonLabel(stringResource(R.string.setup_led_diagnostics_copy))
+                }
+                Caption(stringResource(R.string.setup_led_cleanup_retry_body))
+                if (!status.alive || status.rendererStale) {
+                    Caption(stringResource(R.string.setup_led_cleanup_renderer_unavailable))
+                }
+                FilledTonalButton(
+                    onClick = { store.retryLedCleanup() },
+                    enabled = store.isLedCleanupRetryEnabled(
+                        masterEnabled = masterEnabled,
+                        status = status,
+                        requestPending = manualCleanupPending,
+                    ),
                 ) {
                     ButtonLabel(
-                        if (selfTestCountdown > 0) {
-                            stringResource(R.string.setup_test_countdown, selfTestCountdown)
-                        } else {
-                            stringResource(R.string.setup_test_delay_button)
-                        }
+                        stringResource(
+                            if (manualCleanupInProgress) R.string.setup_led_cleanup_retry_pending
+                            else R.string.setup_led_cleanup_retry,
+                        )
                     )
                 }
             }
         }
-
-        PixelCard(tone = 2) {
-            SectionTitle(stringResource(R.string.setup_led_diagnostics_title))
-            Caption(stringResource(R.string.setup_led_diagnostics_body))
-            FilledTonalButton(
-                onClick = {
-                    setupScope.launch {
-                        val lifecycle = store.lifecycleDiagnostics()
-                        val root = store.root.diagnostics()
-                        val gates = store.gateDiagnostics(hasNotificationAccess(ctx))
-                        val shizuku = withContext(Dispatchers.IO) { store.shizuku.diagnostics() }
-                        val payload = withContext(Dispatchers.IO) {
-                            val snapshot = store.freshRendererStatusSnapshot()
-                            RendererDiagnostics.format(
-                                status = snapshot.status,
-                                selectedTransport = snapshot.selectedTransport,
-                                activeTransport = snapshot.activeTransport,
-                                appVersionName = BuildConfig.VERSION_NAME,
-                                appVersionCode = BuildConfig.VERSION_CODE.toLong(),
-                                deviceModel = Build.MODEL,
-                                buildId = Build.ID,
-                                sdkInt = Build.VERSION.SDK_INT,
-                                capturedAtEpochMs = snapshot.capturedAtEpochMs,
-                                root = root,
-                                lifecycle = lifecycle,
-                                shizuku = shizuku,
-                                gates = gates,
-                            )
-                        }
-                        copy(ctx, payload, R.string.setup_led_diagnostics_copied)
-                    }
-                },
-            ) {
-                ButtonLabel(stringResource(R.string.setup_led_diagnostics_copy))
-            }
-            Caption(stringResource(R.string.setup_led_cleanup_retry_body))
-            if (!status.alive || status.rendererStale) {
-                Caption(stringResource(R.string.setup_led_cleanup_renderer_unavailable))
-            }
-            FilledTonalButton(
-                onClick = { store.retryLedCleanup() },
-                enabled = store.isLedCleanupRetryEnabled(
-                    masterEnabled = masterEnabled,
-                    status = status,
-                    requestPending = manualCleanupPending,
-                ),
-            ) {
-                ButtonLabel(
-                    stringResource(
-                        if (manualCleanupInProgress) R.string.setup_led_cleanup_retry_pending
-                        else R.string.setup_led_cleanup_retry,
-                    )
-                )
+        SettingsCategory(R.string.about_app, Icons.Rounded.Info, BuildConfig.VERSION_NAME) {
+            PixelCard(tone = 0) {
+                SectionTitle(stringResource(R.string.app_name))
+                Caption(stringResource(R.string.setup_version, BuildConfig.VERSION_NAME))
+                Caption(stringResource(R.string.setup_attribution))
+                AboutActions()
             }
         }
-    }
+    } else {
+        SettingsCategory(R.string.setup_category_lighting, Icons.Rounded.Smartphone,
+            glowSuppression?.let { stringResource(it.shortRes) }) {
+            PixelCard {
+                SectionTitle(
+                    stringResource(R.string.setup_glow_conditions_title),
+                    trailing = {
+                        glowSuppression?.let { LivePill(stringResource(it.shortRes), ok = false) }
+                    },
+                )
+                ToggleRow(stringResource(R.string.setup_screen_off_only), screenOffOnly) {
+                    store.setScreenOffOnly(it)
+                }
+                ToggleRow(
+                    label = stringResource(R.string.setup_face_down_only),
+                    checked = faceDownOnly,
+                    // A restored setting still has to be switchable off on hardware without this sensor.
+                    enabled = faceDownSensorAvailable || faceDownOnly,
+                ) { wanted ->
+                    when {
+                        !wanted -> store.setFaceDownOnly(false)
+                        faceDownNoticeAccepted -> store.setFaceDownOnly(true)
+                        else -> confirmingFaceDown = true
+                    }
+                }
+                Caption(stringResource(R.string.face_down_caution))
+                if (!faceDownSensorAvailable) {
+                    Caption(stringResource(R.string.face_down_no_sensor))
+                } else if (faceDownOnly) {
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Caption(stringResource(R.string.face_down_status_label))
+                        LivePill(
+                            text = stringResource(
+                                when (faceDownState) {
+                                    FaceDownState.INACTIVE -> R.string.face_down_state_inactive
+                                    FaceDownState.STARTING -> R.string.face_down_state_starting
+                                    FaceDownState.CHECKING -> R.string.face_down_state_checking
+                                    FaceDownState.FACE_DOWN -> R.string.face_down_state_face_down
+                                    FaceDownState.NOT_FACE_DOWN -> R.string.face_down_state_not_face_down
+                                    FaceDownState.UNAVAILABLE -> R.string.face_down_state_unavailable
+                                    FaceDownState.STALE -> R.string.face_down_state_stale
+                                    FaceDownState.START_FAILED -> R.string.face_down_state_start_failed
+                                }
+                            ),
+                            ok = faceDownState == FaceDownState.FACE_DOWN,
+                        )
+                    }
+                }
+            }
 
-    if (!automation) PixelCard(tone = 0) {
-        SectionTitle(stringResource(R.string.app_name))
-        Caption(stringResource(R.string.setup_version, BuildConfig.VERSION_NAME))
-        Caption(stringResource(R.string.setup_attribution))
-        AboutActions()
-    }
+        }
+        SettingsCategory(R.string.setup_auto_off_title, Icons.Rounded.Timer, formatDuration(timeoutMs)) {
+            PixelCard(tone = 2) {
+                SectionTitle(
+                    stringResource(R.string.setup_auto_off_title),
+                    trailing = { Caption(formatDuration(timeoutMs)) },
+                )
+                Caption(stringResource(R.string.setup_auto_off_protection))
+                GatedDurationSlider(
+                    label = stringResource(R.string.setup_stay_on_for),
+                    valueMs = timeoutMs,
+                    minMs = 5_000,
+                    safeMaxMs = Limits.WARN_ABOVE_MS,
+                    extendedMaxMs = Limits.AMBIENT_MAX_MS,
+                    unlockLabel = stringResource(R.string.setup_allow_five_minutes),
+                    warnFirst = stringResource(R.string.setup_warn_long_title) to
+                        stringResource(R.string.setup_warn_long_body),
+                    warnSecond = stringResource(R.string.setup_warn_long_confirm_title) to
+                        stringResource(R.string.setup_warn_long_confirm_body),
+                    onChange = { store.setAmbientTimeoutMs(it) },
+                )
+            }
 
-    if (automation) AppRulesScreen(store, privacyOnly = true)
+        }
+        SettingsCategory(R.string.suppression_quiet_hours, Icons.Rounded.Schedule,
+            when {
+                !quietEnabled -> stringResource(R.string.pattern_off)
+                quietByDay -> stringResource(R.string.setup_quiet_by_day)
+                else -> clock(quietStart) + " – " + clock(quietEnd)
+            }) {
+            PixelCard {
+                ToggleRow(stringResource(R.string.suppression_quiet_hours), quietEnabled) {
+                    store.setQuietHours(it)
+                }
+                if (quietEnabled) {
+                    ToggleRow(stringResource(R.string.setup_quiet_by_day), quietByDay, onChange = store::setQuietByDay)
+                    if (quietByDay) {
+                        Caption(stringResource(R.string.setup_quiet_by_day_note))
+                        val dayNames = java.text.DateFormatSymbols.getInstance().weekdays
+                        quietDays.forEachIndexed { day, window ->
+                            val calendarDay = (day + 1) % 7 + 1
+                            ToggleRow(dayNames[calendarDay], window.enabled) {
+                                store.setQuietDay(day, window.copy(enabled = it))
+                            }
+                            if (window.enabled) {
+                                androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Gap)) {
+                                    FilledTonalButton(
+                                        onClick = { pickTime(ctx, window.startMin) { store.setQuietDay(day, window.copy(startMin = it)) } },
+                                    ) { ButtonLabel(stringResource(R.string.setup_quiet_from, clock(window.startMin))) }
+                                    FilledTonalButton(
+                                        onClick = { pickTime(ctx, window.endMin) { store.setQuietDay(day, window.copy(endMin = it)) } },
+                                    ) { ButtonLabel(stringResource(R.string.setup_quiet_until, clock(window.endMin))) }
+                                }
+                            }
+                        }
+                    } else {
+                        androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Gap)) {
+                            FilledTonalButton(
+                                onClick = { pickTime(ctx, quietStart) { store.setQuietHours(true, startMin = it) } },
+                            ) { ButtonLabel(stringResource(R.string.setup_quiet_from, clock(quietStart))) }
+                            FilledTonalButton(
+                                onClick = { pickTime(ctx, quietEnd) { store.setQuietHours(true, endMin = it) } },
+                            ) { ButtonLabel(stringResource(R.string.setup_quiet_until, clock(quietEnd))) }
+                        }
+                    }
+                    ToggleRow(stringResource(R.string.setup_quiet_dim), quietDim) { store.setQuietDim(it) }
+                    if (quietDim) {
+                        PixelSlider(
+                            stringResource(R.string.setup_dim_to),
+                            quietDimPct.toFloat(),
+                            2f..40f,
+                            { store.setQuietDim(true, it.toInt()) },
+                        ) { stringResource(R.string.setup_percent, it.toInt()) }
+                    }
+                }
+            }
+        }
+        PixelCard {
+            ToggleRow(stringResource(R.string.setup_respect_dnd), respectDnd, onChange = store::setRespectDnd)
+        }
+        SettingsCategory(R.string.battery_settings, Icons.Rounded.BatteryChargingFull,
+            pauseSuppression?.let { stringResource(it.shortRes) }) {
+            PixelCard {
+                ToggleRow(stringResource(R.string.setup_pause_saver), saverGuard) { store.setSaverGuard(it) }
+                ToggleRow(stringResource(R.string.setup_pause_low_battery), batteryGuard) {
+                    store.setBatteryGuard(it)
+                }
+                if (batteryGuard) {
+                    PixelSlider(
+                        stringResource(R.string.setup_pause_below),
+                        batteryMinPct.toFloat(),
+                        Limits.BATTERY_MIN_PCT.toFloat()..Limits.BATTERY_MAX_PCT.toFloat(),
+                        { store.setBatteryGuard(true, it.toInt()) },
+                    ) { stringResource(R.string.setup_percent, it.toInt()) }
+                    Caption(stringResource(R.string.setup_battery_note))
+                }
+            }
+        }
+        SettingsCategory(R.string.device_signals_title, Icons.Rounded.Notifications) {
+            DeviceSignalsSection(store, showTitle = false)
+        }
+        SettingsCategory(R.string.privacy_section_title, Icons.Rounded.PrivacyTip) {
+            AppRulesScreen(store, privacyOnly = true)
+        }
+    }
     if (confirmingFaceDown) {
         FaceDownConsentDialog(
             onAccepted = {
@@ -767,7 +747,7 @@ internal fun ShizukuCard(store: Store, state: ShizukuBackend.State) {
             },
         )
 
-        Caption(stringResource(R.string.shizuku_reattach_note))
+        if (state == ShizukuBackend.State.NOT_RUNNING) Caption(stringResource(R.string.shizuku_reattach_note))
 
         AnimatedContent(
             targetState = state,
@@ -785,7 +765,7 @@ internal fun ShizukuCard(store: Store, state: ShizukuBackend.State) {
 
                     ShizukuBackend.State.NOT_RUNNING -> {
                         Caption(stringResource(R.string.shizuku_not_running_body))
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(Gap)) {
                             Button(onClick = { openShizuku(ctx) }) {
                                 ButtonLabel(stringResource(R.string.shizuku_open))
                             }
@@ -799,14 +779,12 @@ internal fun ShizukuCard(store: Store, state: ShizukuBackend.State) {
                     }
 
                     ShizukuBackend.State.NEEDS_PERMISSION -> {
-                        Caption(stringResource(R.string.shizuku_needs_permission_body))
                         Button(onClick = { store.shizuku.requestPermission() }) {
                             ButtonLabel(stringResource(R.string.shizuku_request_access))
                         }
                     }
 
                     ShizukuBackend.State.CONNECTED -> {
-                        Caption(stringResource(R.string.shizuku_connected_body))
                         TextButton(onClick = { store.disconnectShizuku() }) {
                             ButtonLabel(stringResource(R.string.shizuku_disconnect))
                         }
@@ -821,7 +799,7 @@ internal fun ShizukuCard(store: Store, state: ShizukuBackend.State) {
                                 ?: store.shizuku.errorText()
                                 ?: stringResource(R.string.shizuku_unreachable)
                         )
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(Gap)) {
                             Button(onClick = { store.shizuku.refresh() }) {
                                 ButtonLabel(stringResource(R.string.shizuku_retry))
                             }
@@ -858,7 +836,7 @@ internal fun AdbCard(ctx: Context) {
                 .padding(14.dp),
         )
         Caption(stringResource(R.string.adb_shells_note))
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(Gap)) {
             Button(onClick = { copy(ctx, ADB_COMMAND, R.string.adb_copied) }) {
                 ButtonLabel(stringResource(R.string.adb_copy))
             }
@@ -953,58 +931,36 @@ internal fun hasNotificationAccess(ctx: Context): Boolean =
         .isNotificationListenerAccessGranted(android.content.ComponentName(ctx, NotificationTrigger::class.java))
 
 
-/**
- * One collapsible group of Setup cards (issue #73). Only the title, an optional status pill and a
- * chevron are shown while collapsed; the expanded state survives tab switches and rotation.
- */
 @Composable
 private fun SettingsCategory(
-    key: String,
-    title: String,
-    icon: ImageVector,
-    initiallyExpanded: Boolean = false,
-    trailing: (@Composable () -> Unit)? = null,
-    content: @Composable () -> Unit,
+    titleRes: Int, icon: ImageVector, summary: String? = null,
+    requested: Boolean = false, opened: () -> Unit = {}, content: @Composable () -> Unit,
 ) {
-    var expanded by rememberSaveable(key) { mutableStateOf(initiallyExpanded) }
-    // Open again only when the section starts needing attention (for example the renderer
-    // disconnects). Saved with the section, so returning to the tab keeps a deliberate collapse.
-    var neededAttention by rememberSaveable(key) { mutableStateOf(initiallyExpanded) }
-    LaunchedEffect(initiallyExpanded) {
-        if (initiallyExpanded && !neededAttention) expanded = true
-        neededAttention = initiallyExpanded
+    var open by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(requested) {
+        if (requested) { open = true; opened() }
     }
-    val chevron by animateFloatAsState(if (expanded) 180f else 0f, label = "chevron-$key")
-    val state = stringResource(
-        if (expanded) R.string.setup_category_expanded else R.string.setup_category_collapsed
-    )
-    PixelCard(
-        tone = 3,
-        onClick = { expanded = !expanded },
-    ) {
-        // The card's click merges its children, so the state lives here to be read with the title.
-        Row(
-            Modifier.fillMaxWidth().semantics { stateDescription = state; role = Role.Button },
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(icon, contentDescription = null, modifier = Modifier.size(22.dp))
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(title, style = MaterialTheme.typography.titleMedium)
-                trailing?.invoke()
+    val title = stringResource(titleRes)
+    PanelRow(title, icon, summary) { open = true }
+    if (open) FullPage(title, { open = false }) { PageBody { content() } }
+}
+
+@Composable
+private fun DiagnosticTests(store: Store) {
+    val launch = rememberPreviewLauncher(store)
+    val status by store.status.collectAsStateWithLifecycle()
+    val enabled by store.enabled.collectAsStateWithLifecycle()
+    Disclosure(stringResource(R.string.live_tests_title)) {
+        androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(Gap)) {
+            listOf(Pattern.RAINBOW to 0xffffff, Pattern.RANDOM to 0xffffff, Pattern.STROBE to 0xffffff,
+                Pattern.COMET to 0x00e5ff, Pattern.PULSE to 0xff1744, Pattern.HEARTBEAT to 0xff1744,
+                Pattern.BREATHE to 0x7c4dff, Pattern.WAVE to 0x00e676, Pattern.RADAR to 0x00e5ff
+            ).forEach { (pattern, color) ->
+                TextButton(onClick = { launch(pattern, color or 0xff000000.toInt(), 1200, 1f, 4_000) },
+                    enabled = enabled && store.isRendererConnectedForUi(status)) {
+                    Text(stringResource(pattern.labelRes))
+                }
             }
-            Icon(
-                Icons.Rounded.ExpandMore,
-                contentDescription = null,
-                modifier = Modifier.rotate(chevron),
-            )
         }
-    }
-    AnimatedVisibility(
-        visible = expanded,
-        enter = expandVertically(tween(220)) + fadeIn(tween(180)),
-        exit = shrinkVertically(tween(180)) + fadeOut(tween(120)),
-    ) {
-        Column { content() }
     }
 }

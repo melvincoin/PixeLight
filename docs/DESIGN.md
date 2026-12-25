@@ -1,4 +1,4 @@
-# PixeLight 0.2 · Ontwerp
+# PixeLight 0.3 · Ontwerp
 
 ## Visuele taal
 
@@ -8,11 +8,12 @@ De Material 3-kleuren in `Theme.kt` combineren rustig blauw (#275B9F in licht en
 
 ## Bediening
 
-- **Home** toont configuratie en rendererstatus apart. Favorieten openen een ontwerp in Effecten. De hoofdschakelaar draagt de bediening over.
-- **Meldingen** groepeert op app, met zoekveld en filter. De regelvolgorde blijft behouden bij filteren. Dupliceren opent eerst een bewerkbaar concept.
-- **Effecten** gebruikt een horizontale patroonkeuze, preview, voorwaardelijke instellingen en presets. De huidige keuze beweegt, de overige miniaturen tonen een stilstaand frame. Bij een groep kopieer je de kleur van het laagste geselecteerde nummer. De testknop benoemt echte leds en duur.
+- **Home** scheidt de ledvoorvertoning van de verbinding en actieve sessie. Favorieten openen een ontwerp in Effecten. Alle effecten opent de kiezer.
+- **Regels** groepeert per app. Zoeken en filters veranderen de volgorde niet. Tik om te bewerken. Houd een regel ingedrukt en sleep binnen dezelfde app, of kies de richting in het menu. In dat menu staan ook testen, dupliceren en verwijderen. Import en export staan bij de zoekbalk.
+- De schermvullende editor houdt de voorbeeldstrook en de testknop in beeld. Op een laag scherm schuift het voorbeeld mee. Een test slaat het concept niet op. Bij teruggaan met wijzigingen kun je bewaren of verwerpen.
+- **Effecten** deelt de effectkiezer, de kleurbediening en het voorvertoningsmodel met de regeleditor. Het raster toont patronen en favorieten. Met de ster wijzig je favorieten. De kiezer biedt geschikte presets als extra bron. Tik op een kleur voor tint, verzadiging, intensiteit, HEX en RGB.
 - **Automatisering** groepeert tijd, onderdrukking, toestelsignalen en camera- en microfoonindicatie.
-- **Instellingen** bevat weergave, verbinding, toegangsrechten, tests, diagnostiek en projectinformatie. Beheer regelbestanden bij Meldingen en presets bij Effecten.
+- **Instellingen** opent afzonderlijke schermen voor uiterlijk, taal, standaardwaarden, verbinding en rechten, geavanceerde opties, diagnostiek en projectinformatie.
 
 ## Toegankelijkheid
 

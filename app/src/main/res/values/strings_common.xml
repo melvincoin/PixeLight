@@ -15,7 +15,7 @@
     <!-- Tabs -->
     <string name="tab_live">Home</string>
     <string name="tab_style">Effects</string>
-    <string name="tab_apps">Alerts</string>
+    <string name="tab_apps">Rules</string>
     <string name="tab_setup">Settings</string>
 
     <!-- Patterns -->

@@ -21,4 +21,4 @@ Houd `local.properties`, SDK, caches, signingmateriaal en `key.properties` buite
 
 ## Debugupdates
 
-Het debugartifact op de UI-branch heet `PixeLight-0.2.0-alpha-debug`. Pak de zip uit voordat je de APK opent. De lokale build gebruikt de bestaande Android-debugkey uit het gebruikersprofiel. GitHub-hosted runners maken hun eigen debugkey en kunnen per run verschillen. Gebruik voor updates met behoud van gegevens steeds dezelfde lokale sleutel. Bij een handtekeningconflict niet verwijderen zolang gegevens behouden moeten blijven. Een export van regels en presets is geen volledige back-up.
+Het debugartifact op de UI-branch heet `PixeLight-0.3.0-alpha-debug`. Pak de zip uit voordat je de APK opent. De lokale build gebruikt de bestaande Android-debugkey uit het gebruikersprofiel. GitHub-hosted runners maken hun eigen debugkey en kunnen per run verschillen. Gebruik voor updates met behoud van gegevens steeds dezelfde lokale sleutel. Bij een handtekeningconflict niet verwijderen zolang gegevens behouden moeten blijven. Een export van regels en presets is geen volledige back-up.

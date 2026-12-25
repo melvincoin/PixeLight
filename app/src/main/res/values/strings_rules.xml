@@ -16,19 +16,13 @@
 <resources>
 
     <!-- The screen itself -->
-    <string name="rules_section_title">Per-app rules</string>
-    <string name="rules_intro_apps">Choose an app, then what PixeLight does when it notifies you — or while it is open.</string>
-    <string name="rules_intro_messaging">Messaging apps go one step further: a colour for a single contact or chat.</string>
-    <string name="rules_add">Add app rule</string>
+    <string name="rules_add">New rule</string>
 
     <!-- One rule card. The summary line is "pattern · when it fires": %1$s is a pattern name from
          strings_common.xml or rules_random_colour, %2$s one of the two trigger phrases below. Those
          phrases are lower case here and capitalised in the editor's selector, so they are separate
          strings rather than one reused in both places. -->
-    <string name="rules_card_summary">%1$s · %2$s</string>
-    <string name="rules_random_colour">Random colour</string>
-    <string name="rules_trigger_notification_short">on notification</string>
-    <string name="rules_trigger_foreground_short">while open</string>
+    <string name="rules_random_colour">Random</string>
 
     <!-- "Matched", not "fired": a rule matches even when a guard swallowed the flash. %1$s is a
          relative stamp from the chat_ago_* forms at the bottom of this file. -->
@@ -36,7 +30,6 @@
     <string name="rules_not_matched_yet">Not matched yet</string>
 
     <!-- Said of a rule that also covers what the person says in groups, beside their own chat -->
-    <string name="rules_badge_groups_too">Groups too</string>
 
     <!-- The app picker. "Any app" is HiLight's own name for the catch-all, not an app label. -->
     <string name="rules_picker_title">Choose an app</string>
@@ -45,25 +38,21 @@
     <string name="rules_any_app_caption">Catch-all for apps without their own rule</string>
 
     <!-- The editor. %1$s is the app, %2$s the chat, for a rule about one conversation. -->
-    <string name="rules_editor_title_chat">%1$s › %2$s</string>
-    <string name="rules_per_chat_notifications_only">Per-chat rules fire on notifications.</string>
     <string name="rules_trigger_notification">On notification</string>
     <string name="rules_trigger_foreground">While open</string>
     <string name="rules_both_triggers_exist">This app already has notification and while-open rules.</string>
-    <string name="rules_copy_settings">Copy settings to another app</string>
-    <string name="rules_random_colour_each_time">Random colour each time</string>
+    <string name="rules_copy_settings">Copy to app</string>
     <string name="rules_chat_is_group">This chat is a group, so anything posted in it fires the rule.</string>
-    <string name="rules_include_groups">Also when they post in a group</string>
-    <string name="rules_include_groups_hint">When off, only their own chat lights up, not group chats.</string>
-    <string name="rules_keyword_label">Only if it mentions (optional)</string>
-    <string name="rules_only_screen_off">Only when the screen is off</string>
-    <string name="rules_only_face_down">Only when the phone is face down</string>
-    <string name="rules_time_per_cycle">Time per cycle</string>
+    <string name="rules_include_groups">Include groups</string>
+    <string name="rules_keyword_label">Message contains</string>
+    <string name="rules_only_screen_off">Screen off only</string>
+    <string name="rules_only_face_down">Face down only</string>
+    <string name="rules_time_per_cycle">Cycle time</string>
     <string name="rules_brightness">Brightness</string>
     <string name="rules_test_on_leds">Test on the LEDs</string>
 
     <!-- Holding the array on for longer than half a minute, and the two warnings gating it -->
-    <string name="rules_show_for">Show for</string>
+    <string name="rules_show_for">Duration</string>
     <string name="rules_allow_one_minute">Allow up to 1 minute</string>
     <string name="rules_duration_warn_first_title">Longer than 30 seconds?</string>
     <string name="rules_duration_warn_first_body">Every notification from this app would light the array for that long, which costs battery and is far beyond what stock HiLight does.</string>
@@ -75,32 +64,27 @@
 
     <!-- What a per-chat rule matches on, and the repair for a chat id that has gone stale. %1$s in
          rules_match_by_name is the app whose chat could be renamed. -->
-    <string name="rules_match_by_id">Matched by chat id, which survives the chat being renamed.</string>
+    <string name="rules_match_by_id">Matched by chat ID</string>
     <string name="rules_match_id_dropped">Saving drops the stored chat id; a new one is learned from the next message.</string>
-    <string name="rules_match_by_name">Matched by name, so renaming the chat in %1$s can stop it matching.</string>
+    <string name="rules_match_by_name">Match by name in %1$s</string>
     <string name="rules_relearn_chat">Re-learn this chat</string>
-    <string name="rules_relearn_hint">Use this when a reinstall or restore changed the chat id.</string>
 
     <!-- Whole app or one chat, asked before the editor opens. %1$s is the app. -->
-    <string name="chat_scope_title">What should this rule cover?</string>
-    <string name="chat_scope_whole_app">All notifications from %1$s</string>
-    <string name="chat_scope_whole_app_hint">Any chat, any sender.</string>
-    <string name="chat_scope_one_chat">One contact or chat</string>
-    <string name="chat_scope_one_chat_hint">Choose one contact or chat.</string>
+    <string name="chat_scope_title">Apply to</string>
+    <string name="chat_scope_whole_app">All of %1$s</string>
+    <string name="chat_scope_one_chat">Contact or chat</string>
 
     <!-- The chat picker. %1$s is the app throughout. -->
     <string name="chat_picker_title">Choose a chat</string>
-    <string name="chat_picker_intro">Which chat in %1$s this rule watches.</string>
-    <string name="chat_seen_list_header">Chats you confirmed, newest first.</string>
-    <string name="chat_no_chats_yet">No confirmed chats from %1$s. Learn a chat or choose a contact.</string>
+    <string name="chat_seen_list_header">Saved chats</string>
+    <string name="chat_no_chats_yet">No chats in %1$s yet</string>
     <string name="chat_badge_group">Group</string>
     <string name="chat_last_message">Last message %1$s</string>
 
     <!-- The two paths that work before anything has been learned -->
-    <string name="chat_learn_next">Learn the next message</string>
-    <string name="chat_learn_next_hint">Waits for the next notification with a sender or chat name.</string>
+    <string name="chat_learn_next">Learn next message</string>
     <string name="chat_pick_contact">Pick from contacts</string>
-    <string name="chat_pick_contact_hint">Reads only the contact you tap, and misses if the app shows another name.</string>
+    <string name="chat_pick_contact_hint">Only the selected name is read.</string>
 
     <!-- Waiting for a message to arrive, and the chat that arrived. %1$s is the app, then the chat. -->
     <string name="chat_listening">Listening</string>
@@ -117,8 +101,7 @@
          "Listening" over a listener the system has disabled is the most misleading thing this
          dialog could do, so it says the opposite plainly. -->
     <string name="chat_not_listening">Not listening</string>
-    <string name="chat_no_access_title">PixeLight cannot watch for the next message yet.</string>
-    <string name="chat_no_access_body">PixeLight sees no notifications without notification access.</string>
+    <string name="chat_no_access_title">Notification access required</string>
     <string name="chat_open_notification_access">Open notification access</string>
 
     <!-- Told when a chat or a contact cannot be turned into a rule at all -->
@@ -197,13 +180,10 @@
     <string name="rules_backup_failed">Backup failed; use a rule file under 1 MB with no conflicting rules.</string>
     <string name="rules_import_confirm">Rules to import: %1$d. Continue? Existing rules stay unchanged. Identical rules are skipped; conflicting rules cancel the import. Imported rules keep their enabled state and matching conditions.</string>
     <string name="rules_import_done">Rules added: %1$d. Existing rules skipped: %2$d.</string>
-    <string name="rules_group">%1$s · Rules: %2$d</string>
     <string name="rules_move_up">Move up</string>
     <string name="rules_move_down">Move down</string>
-    <string name="rules_priority_hint">Chat rules match first, then text rules, then the app rule, and the top one wins.</string>
-    <string name="rules_app_color">Use app icon color</string>
-    <string name="rules_app_color_hint">Uses the app\'s icon color, or your saved color if there is none.</string>
+    <string name="rules_priority_hint">Chats, then keywords, then apps. First match wins.</string>
+    <string name="rules_app_color">App icon</string>
     <string name="rules_repeat_sleep_hint">Reminders may be late while the phone sleeps, and missed ones never pile up.</string>
     <string name="rules_repeat_pulse_hint" formatted="false">Longer pulses need a longer interval, so the array stays dark at least 80% of the time.</string>
-    <string name="rules_keyword_summary">Text contains: %1$s</string>
 </resources>

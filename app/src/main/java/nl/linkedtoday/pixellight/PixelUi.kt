@@ -28,7 +28,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedButton
@@ -49,16 +48,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 
@@ -96,21 +95,21 @@ fun PixelCard(
     val pressed by interaction.collectIsPressedAsState()
     var base = modifier
         .fillMaxWidth()
-        .padding(horizontal = 16.dp, vertical = 6.dp)
+        .padding(horizontal = Gutter, vertical = 4.dp)
     if (onClick != null) {
         base = base
             .pressSquash(pressed)
             .clip(shape)
             .clickable(interactionSource = interaction, indication = ripple(), onClick = onClick)
         Box(base.background(color)) {
-            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.padding(Gutter), verticalArrangement = Arrangement.spacedBy(Gap)) {
                 content()
             }
         }
         return
     }
     Box(base.background(color, shape)) {
-        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.padding(Gutter), verticalArrangement = Arrangement.spacedBy(Gap)) {
             content()
         }
     }
@@ -118,12 +117,8 @@ fun PixelCard(
 
 @Composable
 fun SectionTitle(text: String, trailing: (@Composable () -> Unit)? = null) {
-    Row(
-        Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+    androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Text(text, style = MaterialTheme.typography.titleMedium)
         trailing?.invoke()
     }
 }
@@ -185,53 +180,6 @@ fun BreathingDot(color: Color, animate: Boolean, size: Int = 8) {
 
 /** Quick-Settings style tile: big rounded square, icon over label, springy. */
 @Composable
-fun PixelTile(
-    label: String,
-    icon: ImageVector,
-    accent: Color,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    onClick: () -> Unit,
-) {
-    val interaction = remember { MutableInteractionSource() }
-    val pressed by interaction.collectIsPressedAsState()
-    val haptics = LocalHapticFeedback.current
-    val container by animateColorAsState(
-        if (enabled) accent.copy(alpha = 0.18f) else MaterialTheme.colorScheme.surfaceContainerHigh,
-        label = "tileBg",
-    )
-    Column(
-        modifier
-            .pressSquash(pressed, min = 0.94f)
-            // clip first: an unclipped ripple paints a rectangle outside the tile's rounded shape
-            .clip(MaterialTheme.shapes.medium)
-            .background(container)
-            // A greyed tile must not act: the Live tests stayed tappable with HiLight switched off.
-            .clickable(enabled = enabled, interactionSource = interaction, indication = ripple()) {
-                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                onClick()
-            }
-            .padding(vertical = 14.dp, horizontal = 10.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        Icon(
-            icon,
-            contentDescription = null,
-            tint = if (enabled) accent else MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Text(
-            label,
-            style = MaterialTheme.typography.labelLarge,
-            textAlign = TextAlign.Center,
-            color = if (enabled) MaterialTheme.colorScheme.onSurface
-            else MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-}
-
-/** Big primary toggle row, haptic on change like the system's own switches. */
-@Composable
 fun PixelToggleRow(
     title: String,
     subtitle: String?,
@@ -244,7 +192,7 @@ fun PixelToggleRow(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(Modifier.fillMaxWidth(0.72f)) {
+        Column(Modifier.weight(1f).padding(end = Gap)) {
             Text(title, style = MaterialTheme.typography.titleMedium)
             if (subtitle != null) {
                 Spacer(Modifier.height(2.dp))
@@ -372,6 +320,7 @@ fun PixelSlider(
             }
         }
         Slider(
+            modifier = Modifier.semantics { contentDescription = label },
             value = value,
             onValueChange = onChange,
             valueRange = range,
@@ -432,9 +381,7 @@ fun PixelSlider(
 fun ButtonLabel(text: String) {
     Text(
         text,
-        maxLines = 3,
         softWrap = true,
-        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
         style = MaterialTheme.typography.labelLarge,
     )
 }
@@ -539,7 +486,8 @@ fun GatedDurationSlider(
         typeInSeconds = true,
     ) { formatDuration(it.toInt()) }
 
-    ToggleRow(unlockLabel, unlocked) { wanted ->
+    Disclosure(stringResource(R.string.more_options), unlocked) {
+        ToggleRow(unlockLabel, unlocked) { wanted ->
         if (wanted) {
             asking = true
         } else {
@@ -548,6 +496,7 @@ fun GatedDurationSlider(
         }
     }
 
+    }
     if (asking) {
         DoubleConfirm(
             firstTitle = warnFirst.first,

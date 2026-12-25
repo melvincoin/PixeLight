@@ -2,7 +2,7 @@
 
 PixeLight stuurt de acht RGB-leds van HiLight lokaal aan op Android 17. Deze alpha is gericht op de Google Pixel 11 Pro XL. Upstream vermeldt ook de Pixel 11 Pro en Pro Fold. De PixeLight-alpha heeft nog geen fysieke toestelvalidatie.
 
-## 0.2.0-alpha
+## 0.3.0-alpha
 
 Begin in de installatiehulp of sla die over. Home toont de ingestelde verlichting, de rendererverbinding en favorieten. Je kunt in Effecten alle acht leds zonder verbinding ontwerpen. Kies **Als sfeerverlichting toepassen** om de actieve configuratie te wijzigen of **Test op leds** voor een tijdelijke hardwaretest. Een simulatie bevestigt nooit fysieke uitvoer.
 

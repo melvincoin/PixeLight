@@ -9,6 +9,12 @@ import android.util.Log
 /** Reads only the notification fields needed by the selected rule or explicit learning request. */
 object NotificationPeek {
 
+    fun callerName(n: Notification): String? = runCatching {
+        val extras = n.extras
+        extras.getParcelable(Notification.EXTRA_CALL_PERSON, android.app.Person::class.java)
+            ?.name.clean() ?: extras.charSeq(Notification.EXTRA_TITLE).clean()
+    }.getOrNull()
+
     fun read(sbn: StatusBarNotification, readConversation: Boolean): MessageInfo {
         val bare = MessageInfo(pkg = sbn.packageName, notifKey = sbn.key, postTimeMs = sbn.postTime)
         return runCatching {

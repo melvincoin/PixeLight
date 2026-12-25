@@ -22,3 +22,5 @@ De listener, Quick Settings-tegel en hersteljob hebben systeem-bindpermissies. D
 De wizard bewaart de stap lokaal. Favorieten bevatten patrooncodes. De taalselectie gebruikt Android. Ontwerp en simulatie vereisen geen meldingstoegang. Alleen de bewuste keuze om de Android-instellingen te openen leidt naar de toestemming. GitHub opent op verzoek in een externe browser.
 
 Verwijder bewaarde gesprekken via Instellingen onder verbinding en rechten. Bestaande regels blijven daarbij intact. Voor volledige verwijdering kun je na veilig uitschakelen de app-opslag in Android wissen. Eerder zelf geëxporteerde bestanden moet je apart beheren. Regelback-ups kunnen namen, gespreks-ID’s en trefwoorden bevatten. Deel die niet als diagnostiek.
+
+Bij een binnenkomende oproep van de standaardtelefoonapp vergelijkt PixeLight de naam uit de Android-oproepmelding lokaal met ingeschakelde persoonsregels voor die app. Alleen een exacte overeenkomst na normalisatie telt. PixeLight vraagt hiervoor geen telefoonrechten en slaat geen oproeplijst op. De eerste passende regel bepaalt het effect. De algemene oproepinstelling blijft de terugval voor andere bellers.

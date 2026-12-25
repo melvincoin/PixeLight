@@ -150,7 +150,7 @@ fun DeviceHero(
 
             // Only the top of the device is shown, framed on the camera bar the way Google's own
             // close-ups are; the body deliberately runs off the bottom of the card.
-            val phoneW = size.width * profile.zoom
+            val phoneW = minOf(size.width * profile.zoom, size.height * 2.45f)
             val phoneH = phoneW / profile.aspect
             val left =
                 if (profile.originX >= 0f) size.width * profile.originX
@@ -212,7 +212,7 @@ private fun DrawScope.drawVisorBar(
     bloom: Float,
 ) {
     val barH = phoneW * 0.245f
-    val barTop = top + phoneH * 0.105f
+    val barTop = minOf(top + phoneH * 0.105f, size.height - barH - 12.dp.toPx())
     val inset = phoneW * 0.05f
     val barW = phoneW - inset * 2
     val cy = barTop + barH / 2f
@@ -415,7 +415,7 @@ private fun DrawScope.drawSpill(colors: IntArray, left: Float, top: Float, phone
 @Composable
 fun rememberLedFrame(pattern: Pattern, cfg: Ambient, active: Boolean = true, animate: Boolean = true): IntArray {
     val owner = LocalLifecycleOwner.current
-    val moving = animate && LocalMotion.current && android.animation.ValueAnimator.areAnimatorsEnabled()
+    val moving = animate && androidx.compose.ui.platform.LocalWindowInfo.current.isWindowFocused && LocalMotion.current && android.animation.ValueAnimator.areAnimatorsEnabled()
     val frame by produceState(IntArray(LED_COUNT), pattern, cfg, active, moving, owner) {
         if (!active) {
             value = IntArray(LED_COUNT)

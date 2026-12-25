@@ -19,14 +19,12 @@
     <!-- Auto-off. The trailing readout and the slider badge both come from the shared duration
          strings, so only the prose is here. -->
     <string name="setup_category_connection">Connection and permissions</string>
-    <string name="setup_category_lighting">When lights show</string>
+    <string name="setup_category_lighting">Screen and position</string>
     <string name="setup_category_troubleshooting">Testing and diagnostics</string>
-    <string name="setup_category_connected">Ready</string>
-    <string name="setup_category_needs_attention">Needs attention</string>
+    <string name="setup_category_needs_attention">Action needed</string>
     <string name="setup_category_expanded">Expanded</string>
     <string name="setup_category_collapsed">Collapsed</string>
     <string name="setup_auto_off_title">Auto-off</string>
-    <string name="setup_auto_off_body">App rules still work after the always-on look switches off.</string>
     <string name="setup_auto_off_protection">Brightness eases down after 10 s of light, and the array rests if lit for over half of 10 minutes.</string>
     <string name="setup_stay_on_for">Stay on for</string>
 
@@ -40,7 +38,6 @@
 
     <!-- Conditions that enable a glow are distinct from conditions that pause output. -->
     <string name="setup_glow_conditions_title">When PixeLight can glow</string>
-    <string name="setup_pause_conditions_title">When PixeLight should pause</string>
     <string name="setup_screen_off_only">Only while the screen is off</string>
     <string name="setup_face_down_only">Only while the phone is face down</string>
     <!-- Both take a 24-hour clock time, which is formatted in code because it carries no words. -->
@@ -48,7 +45,7 @@
     <string name="setup_quiet_until">Until %1$s</string>
     <string name="setup_quiet_dim">Dim instead of dark</string>
     <string name="setup_dim_to">Dim to</string>
-    <string name="setup_respect_dnd">Respect Do Not Disturb</string>
+    <string name="setup_respect_dnd">Pause in Do Not Disturb</string>
     <string name="setup_pause_saver">Pause in Battery Saver</string>
     <string name="setup_pause_low_battery">Pause on low battery</string>
     <string name="setup_pause_below">Pause below</string>
@@ -59,8 +56,7 @@
 
     <!-- Privileged access. The three transport names themselves are in strings_common.xml. -->
     <string name="setup_privileged_title">Privileged access</string>
-    <string name="setup_privileged_body">Choose how the renderer starts.</string>
-    <string name="setup_transport_auto_note">Prefers Shizuku, falls back to ADB.</string>
+    <string name="setup_transport_auto_note">Shizuku first, then ADB.</string>
 
     <!-- The Shizuku card. Its title reuses transport_shizuku: the card is named after the transport.
          The pill words describe the connection, not the app, so they are lower case. -->
@@ -77,9 +73,7 @@
     <string name="shizuku_open">Open Shizuku</string>
     <string name="shizuku_check_again">Check again</string>
     <string name="shizuku_restart_app">Restart app</string>
-    <string name="shizuku_needs_permission_body">Shizuku is running, so approve this app.</string>
     <string name="shizuku_request_access">Request access</string>
-    <string name="shizuku_connected_body">Renderer running in Shizuku\'s shell-UID process.</string>
     <string name="shizuku_disconnect">Disconnect</string>
     <!-- Fallback for when the backend has no error of its own to report. -->
     <!-- Failures HiLight diagnoses itself. Anything the framework hands us keeps its own wording,
@@ -111,7 +105,7 @@
     <string name="setup_notif_title">Notification access</string>
     <string name="setup_state_granted">granted</string>
     <string name="setup_state_needed">needed</string>
-    <string name="setup_notif_body">Lets rules see which app notified you.</string>
+    <string name="setup_notif_body">Required for notification and chat rules.</string>
     <string name="setup_open_notif_access">Open notification access</string>
 
     <!-- The remembered chat names, which exist so per-contact rules need no typing. Said two ways
@@ -127,12 +121,12 @@
     <!-- Usage access -->
     <string name="setup_usage_title">Usage access</string>
     <string name="setup_state_optional">optional</string>
-    <string name="setup_usage_body">Only for \"while open\" rules.</string>
+    <string name="setup_usage_body">Required for app-open rules.</string>
     <string name="setup_open_usage_access">Open usage access</string>
 
     <!-- Appearance -->
     <string name="setup_appearance_title">Appearance</string>
-    <string name="setup_wallpaper_colours">Wallpaper colours</string>
+    <string name="setup_wallpaper_colours">Dynamic colors</string>
 
 
     <!-- The self test posts a real notification from this app, so the channel name is seen in the
@@ -149,7 +143,6 @@
 
     <!-- Privacy-safe renderer evidence for stuck-LED reports. -->
     <string name="setup_led_diagnostics_title">LED diagnostics</string>
-    <string name="setup_led_diagnostics_body">Copies renderer data for a bug report, without notifications, accounts or device IDs.</string>
     <string name="setup_led_diagnostics_copy">Copy LED diagnostics</string>
     <string name="setup_led_diagnostics_copied">LED diagnostics copied</string>
     <string name="setup_led_cleanup_retry">Retry LED cleanup</string>

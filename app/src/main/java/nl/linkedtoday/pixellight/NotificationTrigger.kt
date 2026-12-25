@@ -26,6 +26,7 @@ class NotificationTrigger : NotificationListenerService() {
     private val main = Handler(Looper.getMainLooper())
     private val reminders = PendingNotificationReminders()
     private val incomingCalls = linkedSetOf<String>()
+    private val personalCalls = mutableMapOf<String, AppRule>()
     private var connected = false
     private var observationScope: CoroutineScope? = null
     private var signalOwner: String? = null
@@ -111,10 +112,14 @@ class NotificationTrigger : NotificationListenerService() {
     private fun handlePosted(sbn: StatusBarNotification) {
         if (isOwnStatusNotification(sbn)) return
 
-        if (store.enabled.value && store.deviceSignals.settings.value.callsEnabled) {
-            val isIncoming = incoming(sbn)
-            updateIncomingCall(sbn, isIncoming)
-            if (isIncoming) return
+        if (store.enabled.value) {
+            val ringing = incoming(sbn)
+            if (ringing && handlePersonalCall(sbn)) return
+            clearPersonalCall(sbn.key)
+            if (store.deviceSignals.settings.value.callsEnabled) {
+                updateIncomingCall(sbn, ringing)
+                if (ringing) return
+            }
         }
 
         val info = readMessage(sbn, allowLearning = true) ?: return
@@ -189,6 +194,7 @@ class NotificationTrigger : NotificationListenerService() {
             if (key.isNotEmpty()) synchronized(handled) { handled.remove(key) }
             reminders.remove(sbn.key)
             incomingCalls.remove(sbn.key)
+            clearPersonalCall(sbn.key)
             store.cancelOwnedAlert("notification:${sbn.key}")
             store.cancelOwnedAlert("reminder:${sbn.key}")
             store.cancelOwnedAlert("call:${sbn.key}")
@@ -225,13 +231,42 @@ class NotificationTrigger : NotificationListenerService() {
         val info = NotificationPeek.read(sbn, readConversation = learning || candidates.any { it.isConversationRule })
         if (learning) store.captureConversation(info)
         if (candidates.isEmpty()) return null
+        return info.copy(isSilent = silent(sbn))
+    }
+
+    private fun silent(sbn: StatusBarNotification): Boolean {
         val ranking = Ranking()
         val ranked = currentRanking.getRanking(sbn.key, ranking)
         val channel = if (ranked) ranking.channel else null
-        val silent = if (ranked) {
+        return if (ranked) {
             isSilentNotification(ranking.importance, channel == null || channel.sound != null, channel?.shouldVibrate() == true)
         } else false
-        return info.copy(isSilent = silent)
+    }
+
+    // Treat only the default phone app's incoming CallStyle as a phone call. An ongoing
+    // notification is otherwise excluded by design. Never learn a chat ID from a call.
+    private fun handlePersonalCall(sbn: StatusBarNotification): Boolean {
+        val candidates = callerRules(store.rules.value, sbn.packageName)
+        if (candidates.isEmpty() || sbn.packageName != runCatching {
+                getSystemService(android.telecom.TelecomManager::class.java)?.defaultDialerPackage
+            }.getOrNull()) return false
+        val name = NotificationPeek.callerName(sbn.notification)
+        val rule = matchingCaller(candidates, name) ?: return false
+        if (personalCalls.put(sbn.key, rule) == rule) return true
+        // A caller can become known after ringing starts. Stop the generic signal in that case.
+        incomingCalls.remove(sbn.key)
+        store.cancelOwnedAlert("call:${sbn.key}")
+        val owner = "personal:${sbn.key}"
+        store.cancelOwnedAlert(owner)
+        if (rule.ignoreSilent && silent(sbn)) return true
+        if (store.respectDnd.value && inDoNotDisturb()) return true
+        fireRule(rule, sbn.key, owner)
+        store.noteRuleFired(rule, MessageInfo(sbn.packageName, sbn.key, postTimeMs = sbn.postTime))
+        return true
+    }
+
+    private fun clearPersonalCall(key: String) {
+        if (personalCalls.remove(key) != null) store.cancelOwnedAlert("personal:$key")
     }
 
     private fun seedReminders() {
@@ -284,6 +319,7 @@ class NotificationTrigger : NotificationListenerService() {
     }
 
     private fun clearSignals() {
+        personalCalls.keys.toList().forEach(::clearPersonalCall)
         main.removeCallbacks(tick)
         reminders.clear()
         incomingCalls.clear()
@@ -303,13 +339,22 @@ class NotificationTrigger : NotificationListenerService() {
     private fun reconcileSignalState() {
         if (!connected || !store.enabled.value) { clearSignals(); return }
         val settings = store.deviceSignals.settings.value
-        if (!settings.callsEnabled && reminders.latest() == null) { clearSignals(); return }
+        personalCalls.filterValues { it !in store.rules.value }.keys.forEach(::clearPersonalCall)
+        if (!settings.callsEnabled && reminders.latest() == null) {
+            incomingCalls.clear()
+            signalOwner?.let(store::cancelOwnedAlert)
+            signalOwner = null
+            reminderOwner?.let(store::cancelOwnedAlert)
+            reminderOwner = null
+            main.removeCallbacks(tick)
+            return
+        }
         val active = runCatching { activeNotifications?.toList() }.getOrNull()
         if (active == null) { clearSignals(); return }
         val byKey = active.associateBy { it.key }
         reminders.retain(byKey.keys)
         incomingCalls.clear()
-        if (settings.callsEnabled) active.filter(::incoming).forEach { incomingCalls.add(it.key) }
+        if (settings.callsEnabled) active.filter { it.key !in personalCalls && incoming(it) }.forEach { incomingCalls.add(it.key) }
         val newestCall = active.filter { it.key in incomingCalls }.maxByOrNull { it.postTime }
         val owner = newestCall?.let { "call:${it.key}" }
         if (signalOwner != owner) signalOwner?.let(store::cancelOwnedAlert)
@@ -348,6 +393,7 @@ class NotificationTrigger : NotificationListenerService() {
             // Icon lookup never keeps a removed notification or an edited rule alive.
             if (store.rules.value.none { it == savedRule || (it.id == savedRule.id && it.copy(conversationKey = savedRule.conversationKey) == savedRule) } ||
                 runCatching { activeNotifications?.none { it.key == notificationKey } }.getOrNull() != false ||
+                (owner.startsWith("personal:") && personalCalls[notificationKey] != savedRule) ||
                 (owner.startsWith("reminder:") && !locked())) return@launch
             store.fireAlert(rule.copy(color = color), owner)
         }

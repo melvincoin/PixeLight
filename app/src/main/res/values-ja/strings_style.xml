@@ -37,10 +37,10 @@
     <!-- "Per-LED colours" -->
     <string name="style_per_led_colours">LED ごとの色</string>
     <!-- "LED 1 sits closest to the flash. Tap one, then pick its colour." -->
-    <string name="style_per_led_hint">LED 1 はフラッシュの隣です。</string>
+    <string name="style_per_led_hint">LED 1 はフラッシュの横です。</string>
     <!-- "LED %1$d" — both halves stay as they are, so this is the source string -->
     <!-- "Rotate around array" -->
-    <string name="style_rotate_around_array">LED アレイを回転</string>
+    <string name="style_rotate_around_array">回転時間</string>
     <!-- "off" — the rotate slider's badge when rotation is turned right down -->
     <string name="style_rotate_off">オフ</string>
     <!-- "Wallpaper" — one of three equal-width buttons, so the two-character native word -->
@@ -53,11 +53,10 @@
     <string name="style_gradient_end">終了色</string>
 
     <!-- "The array stays dark until an app rule fires." -->
-    <string name="style_off_body">アプリ別ルールが発動するまで、LED アレイは消灯したままです。</string>
+    <string name="style_off_body">ルールのみ</string>
 
     <!-- Heading of the colour picker for the patterns that take a single colour -->
     <!-- "Colour" -->
-    <string name="style_colour">色</string>
 
     <!-- Timing -->
     <!-- "Timing" -->
@@ -69,7 +68,6 @@
     <!-- "Brightness" -->
     <string name="style_brightness">明るさ</string>
     <!-- "The LEDs have no brightness channel, so this scales the RGB values." -->
-    <string name="style_brightness_note">LED に明るさのチャンネルはないため、RGB の値を比例して調整します。</string>
 
     <!-- Slider badges that read as a percentage. The sign is doubled to survive the formatter. -->
     <!-- "%1$d%%" -->
@@ -81,7 +79,7 @@
     <!-- "%1$d saved" -->
     <string name="style_presets_saved">%1$d 件保存済み</string>
     <!-- "Save the current look to come back to it later." -->
-    <string name="style_presets_empty">現在のスタイルを保存すると、あとから呼び出せます。</string>
+    <string name="style_presets_empty">プリセットなし</string>
     <!-- "Export" -->
     <string name="style_export">書き出し</string>
     <!-- "Import" -->

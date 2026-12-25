@@ -17,7 +17,7 @@
     <!-- "Style" -->
     <string name="tab_style">スタイル</string>
     <!-- "Apps" -->
-    <string name="tab_apps">アプリ</string>
+    <string name="tab_apps">ルール</string>
     <!-- "Setup" -->
     <string name="tab_setup">設定</string>
 

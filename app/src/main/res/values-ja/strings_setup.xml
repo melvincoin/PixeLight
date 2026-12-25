@@ -19,15 +19,13 @@
     <!-- Auto-off -->
     <!-- "Auto-off" -->
     <string name="setup_category_connection">接続と権限</string>
-    <string name="setup_category_lighting">点灯する条件</string>
+    <string name="setup_category_lighting">画面と向き</string>
     <string name="setup_category_troubleshooting">テストと診断</string>
-    <string name="setup_category_connected">準備完了</string>
     <string name="setup_category_needs_attention">要確認</string>
     <string name="setup_category_expanded">展開</string>
     <string name="setup_category_collapsed">折りたたみ</string>
     <string name="setup_auto_off_title">自動オフ</string>
     <!-- "The always-on look switches itself off after this. App rules still work." -->
-    <string name="setup_auto_off_body">常時点灯がオフになってもアプリ別ルールは動作します。</string>
     <!-- "Hardware protection is always on: brightness eases down after 10s of unbroken light, and the
          array rests if it has been lit for more than half of the last 10 minutes." -->
     <string name="setup_auto_off_protection">10 秒点灯すると明るさが下がり、10 分のうち半分以上点灯すると LED アレイが休止します。</string>
@@ -52,7 +50,6 @@
     <!-- "When HiLight can glow" -->
     <string name="setup_glow_conditions_title">PixeLight が点灯できる条件</string>
     <!-- "When HiLight should pause" -->
-    <string name="setup_pause_conditions_title">PixeLight を一時停止する条件</string>
     <!-- "Only while the screen is off" -->
     <string name="setup_screen_off_only">画面消灯時のみ</string>
     <!-- "Only while the phone is face down" -->
@@ -66,7 +63,7 @@
     <!-- "Dim to" -->
     <string name="setup_dim_to">明るさ</string>
     <!-- "Respect Do Not Disturb" -->
-    <string name="setup_respect_dnd">サイレントモードに従う</string>
+    <string name="setup_respect_dnd">サイレント モード中は停止</string>
     <!-- "Pause in Battery Saver" -->
     <string name="setup_pause_saver">バッテリーセーバー中は停止</string>
     <!-- "Pause on low battery" -->
@@ -83,9 +80,8 @@
     <!-- "Privileged access" -->
     <string name="setup_privileged_title">特権アクセス</string>
     <!-- "The renderer needs shell-UID privileges. Choose how it starts." -->
-    <string name="setup_privileged_body">レンダラーの起動方法を選んでください。</string>
     <!-- "Prefers Shizuku, falls back to ADB." -->
-    <string name="setup_transport_auto_note">Shizuku を優先し、使えない場合は ADB を使います。</string>
+    <string name="setup_transport_auto_note">Shizuku を優先し、次に ADB。</string>
 
     <!-- The Shizuku card. The pill words describe the connection, so they stay short. -->
     <!-- "connected" -->
@@ -114,11 +110,9 @@
     <string name="shizuku_check_again">再確認</string>
     <string name="shizuku_restart_app">アプリを再起動</string>
     <!-- "Running. Approve this app to use it." -->
-    <string name="shizuku_needs_permission_body">Shizuku は起動中のため、このアプリを許可してください。</string>
     <!-- "Request access" -->
     <string name="shizuku_request_access">許可を求める</string>
     <!-- "Renderer running in Shizuku's shell-UID process." -->
-    <string name="shizuku_connected_body">レンダラーは Shizuku の shell UID プロセスで動作しています。</string>
     <!-- "Disconnect" -->
     <string name="shizuku_disconnect">切断</string>
     <!-- "service returned a dead binder" — HiLight's own diagnosis, so it is translated -->
@@ -168,7 +162,7 @@
     <!-- "needed" -->
     <string name="setup_state_needed">許可が必要</string>
     <!-- "Lets rules see which app notified you." -->
-    <string name="setup_notif_body">どのアプリから通知が届いたかをルールが判別できるようになります。</string>
+    <string name="setup_notif_body">通知と会話のルールに必要です。</string>
     <!-- "Open notification access" -->
     <string name="setup_open_notif_access">通知へのアクセスを開く</string>
 
@@ -196,7 +190,7 @@
     <!-- "optional" -->
     <string name="setup_state_optional">任意</string>
     <!-- "Only for \"while open\" rules." -->
-    <string name="setup_usage_body">「アプリ表示中」ルールにのみ使用します。</string>
+    <string name="setup_usage_body">アプリ起動中のルールに必要です。</string>
     <!-- "Open usage access" -->
     <string name="setup_open_usage_access">使用状況へのアクセスを開く</string>
 
@@ -204,7 +198,7 @@
     <!-- "Appearance" -->
     <string name="setup_appearance_title">外観</string>
     <!-- "Wallpaper colours" -->
-    <string name="setup_wallpaper_colours">壁紙の色</string>
+    <string name="setup_wallpaper_colours">ダイナミック カラー</string>
 
     <!-- Manual GitHub update check -->
 
@@ -230,7 +224,6 @@
 
     <!-- Privacy-safe renderer evidence for stuck-LED reports. -->
     <string name="setup_led_diagnostics_title">LED 診断</string>
-    <string name="setup_led_diagnostics_body">不具合報告用にレンダラー情報をコピーし、通知、アカウント、端末 ID は含みません。</string>
     <string name="setup_led_diagnostics_copy">LED 診断をコピー</string>
     <string name="setup_led_diagnostics_copied">LED 診断をコピーしました</string>
     <!-- "Retry LED cleanup" -->

@@ -1,7 +1,7 @@
 <resources>
     <string name="tab_live">Home</string>
     <string name="tab_style">Effecten</string>
-    <string name="tab_apps">Meldingen</string>
+    <string name="tab_apps">Regels</string>
     <string name="tab_setup">Instellingen</string>
     <string name="pattern_off">Uit</string>
     <string name="pattern_solid">Effen</string>

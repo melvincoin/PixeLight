@@ -20,34 +20,19 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 @Composable
-internal fun ExactColor(color: Int, onColor: (Int) -> Unit) {
-    var value by rememberSaveable(color) { mutableStateOf("#%06X".format(color and 0xffffff)) }
-    val parsed = parseLedColor(value)
-    OutlinedTextField(value, { value = it.take(24) }, Modifier.fillMaxWidth(),
-        singleLine = true, isError = parsed == null,
-        label = { Text(stringResource(R.string.exact_color)) },
-        trailingIcon = {
-            TextButton({ parsed?.let(onColor) }, enabled = parsed != null) {
-                Text(stringResource(R.string.use_color))
-            }
-        })
-}
-
-@Composable
 internal fun LedSelection(look: Ambient, mask: Int, select: (Int) -> Unit, change: (Ambient) -> Unit) {
     var copied by rememberSaveable { mutableStateOf<Int?>(null) }
     val index = mask.countTrailingZeroBits()
     val color = look.perLed[index]
-    for (row in 0..1) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-        repeat(4) { col ->
-            val i = row * 4 + col
+    FlowRow(Modifier.fillMaxWidth(), maxItemsInEachRow = 4, horizontalArrangement = Arrangement.SpaceEvenly) {
+        repeat(LED_COUNT) { i ->
             val bit = 1 shl i
             FilterChip(mask and bit != 0, { select((mask xor bit).takeIf { it != 0 } ?: bit) },
                 label = { Text((i + 1).toString()) },
                 leadingIcon = { Box(Modifier.size(16.dp).background(Color(look.perLed[i]), MaterialTheme.shapes.small)) })
         }
     }
-    Row(Modifier.horizontalScroll(rememberScrollState())) {
+    FlowRow(Modifier.fillMaxWidth()) {
         TextButton({ select(255) }) { Text(stringResource(R.string.select_all)) }
         TextButton({ select(1 shl index) }) { Text(stringResource(R.string.single_led, index + 1)) }
         TextButton({ copied = color }) { Text(stringResource(R.string.copy_led, index + 1)) }
@@ -59,33 +44,12 @@ internal fun LedSelection(look: Ambient, mask: Int, select: (Int) -> Unit, chang
 }
 
 @Composable
-private fun Connection(store: Store) {
+internal fun Connection(store: Store) {
     val status by store.status.collectAsStateWithLifecycle()
     val active by store.activeTransport.collectAsStateWithLifecycle()
     Caption(if (store.isRendererConnectedForUi(status))
         stringResource(R.string.renderer_link, stringResource(active.labelRes), status.ledCount)
     else stringResource(R.string.no_link))
-}
-
-@Composable
-internal fun HomeControls(store: Store, look: Ambient, edit: (Ambient) -> Unit, setup: () -> Unit) {
-    val studio = LocalStudio.current
-    Column(Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Connection(store)
-                Caption(stringResource(R.string.configured, stringResource(look.pattern.labelRes),
-                    (look.brightness * 100).toInt()))
-            }
-            TextButton(setup) { Text(stringResource(R.string.connection)) }
-        }
-        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Pattern.entries.filter { it.key in studio.favorites }.forEach { effect ->
-                AssistChip({ edit(look.copy(pattern = effect)) }, { Text(stringResource(effect.labelRes)) })
-            }
-        }
-        Caption(stringResource(R.string.simulation))
-    }
 }
 
 @Composable
@@ -107,39 +71,43 @@ private fun TestLight(store: Store, look: Ambient) {
 internal fun StudioControls(store: Store, look: Ambient, change: (Ambient) -> Unit) {
     val studio = LocalStudio.current
     val applied by store.ambient.collectAsStateWithLifecycle()
-    val key = look.pattern.key
-    Row(Modifier.horizontalScroll(rememberScrollState())) {
-        FilterChip(key in studio.favorites, { studio.favorite(key) },
-            label = { Text(stringResource(R.string.favorite)) })
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(Gap)) {
+        Choice(stringResource(R.string.favorite), look.pattern.key in studio.favorites) { studio.favorite(look.pattern.key) }
         TextButton({ change(studio.defaults) }) { Text(stringResource(R.string.reset_edit)) }
         TextButton({ change(applied) }, enabled = applied != look) { Text(stringResource(R.string.undo_edit)) }
     }
-    Caption(stringResource(R.string.apply_hint))
-    Button({ store.setAmbient(look) }, enabled = applied != look) { Text(stringResource(R.string.apply_effect)) }
-    TestLight(store, look)
+    Button({ store.setAmbient(look) }, Modifier.fillMaxWidth(), enabled = applied != look) {
+        Text(stringResource(R.string.apply_ambient))
+    }
+    if (look.pattern != Pattern.OFF) TestLight(store, look)
 }
 
 @Composable
 internal fun AppearanceSettings() {
     val studio = LocalStudio.current
-    val ctx = LocalContext.current
-    val locales = ctx.getSystemService(LocaleManager::class.java)
-    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Appearance.entries.forEach {
-            FilterChip(it == studio.appearance, { studio.appearance(it) }, { Text(stringResource(it.title)) })
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(Gap)) {
+        Appearance.entries.forEach { option ->
+            Choice(stringResource(option.title), option == studio.appearance) { studio.appearance(option) }
         }
     }
     ToggleRow(stringResource(R.string.motion), studio.motion, onChange = studio::animate)
-    Caption(stringResource(R.string.language))
-    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        listOf("", "nl", "en", "ja").forEach { tag ->
-            FilterChip(locales.applicationLocales.get(0)?.language.orEmpty() == tag,
-                { locales.applicationLocales = LocaleList.forLanguageTags(tag) },
-                { Text(if (tag.isEmpty()) stringResource(R.string.follow_system)
-                    else java.util.Locale.forLanguageTag(tag).getDisplayLanguage(java.util.Locale.forLanguageTag(tag))) })
+}
+
+@Composable
+internal fun LanguageSettings() {
+    val locales = LocalContext.current.getSystemService(LocaleManager::class.java)
+    listOf("", "nl", "en", "ja").forEach { tag ->
+        val label = if (tag.isEmpty()) stringResource(R.string.follow_system)
+            else java.util.Locale.forLanguageTag(tag).getDisplayLanguage(java.util.Locale.forLanguageTag(tag))
+        Choice(label, locales.applicationLocales.get(0)?.language.orEmpty() == tag) {
+            locales.applicationLocales = LocaleList.forLanguageTags(tag)
         }
     }
-    SectionTitle(stringResource(R.string.new_defaults))
+}
+
+@Composable
+internal fun RuleDefaults() {
+    val studio = LocalStudio.current
     val defaults = studio.defaults
     PixelSlider(stringResource(R.string.style_brightness), defaults.brightness, .05f..1f,
         { studio.configure(defaults.copy(brightness = it), studio.duration) }) {

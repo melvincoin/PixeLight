@@ -20,6 +20,7 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -31,10 +32,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.DisplaySettings
-import androidx.compose.material.icons.rounded.Lightbulb
-import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -42,7 +40,13 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material3.Button
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -55,7 +59,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.Alignment
@@ -125,28 +128,38 @@ private fun App(store: Store, startInSetup: Boolean = false) {
     var tabIndex by rememberSaveable { mutableIntStateOf(if (startInSetup) Tab.SETUP.ordinal else 0) }
     val tab = restoredTab(tabIndex)
     var draft by rememberSaveable(stateSaver = lookSaver) { mutableStateOf(store.ambient.value) }
+    var createRule by rememberSaveable { mutableStateOf(false) }
+    var connect by rememberSaveable { mutableStateOf(startInSetup) }
+    val openConnection = { connect = true; tabIndex = Tab.SETUP.ordinal }
     val motion = LocalMotion.current
     val haptics = LocalHapticFeedback.current
-    val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
+    var browse by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(
-        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+        modifier = Modifier.imePadding(),
         topBar = {
-            // single-line bar: the hero already carries the visual weight
-            TopAppBar(
-                title = {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Image(
-                            painter = painterResource(R.drawable.pixelight_mark),
-                            contentDescription = null,
-                            modifier = Modifier.size(32.dp),
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        Text(stringResource(if (tab == Tab.LIVE) R.string.app_name else tab.labelRes), style = MaterialTheme.typography.titleLarge)
+            FlowRow(
+                Modifier.fillMaxWidth().windowInsetsPadding(TopAppBarDefaults.windowInsets)
+                    .padding(horizontal = Gutter).heightIn(min = 60.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                itemVerticalAlignment = Alignment.CenterVertically,
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (tab == Tab.LIVE) Image(painterResource(R.drawable.pixelight_mark), null, Modifier.size(32.dp))
+                    Text(stringResource(if (tab == Tab.LIVE) R.string.app_name else tab.labelRes),
+                        style = MaterialTheme.typography.titleLarge)
+                }
+                if (tab == Tab.LIVE) ConnectionBadge(store, openConnection)
+                if (tab == Tab.APPS) {
+                    val rules by store.rules.collectAsStateWithLifecycle()
+                    Caption(stringResource(R.string.live_rules_on_count, rules.count { it.enabled }))
+                    Button({ createRule = true }) {
+                        Icon(Icons.Rounded.Add, null)
+                        Spacer(Modifier.width(6.dp))
+                        Text(stringResource(R.string.rules_add))
                     }
-                },
-                scrollBehavior = scrollBehavior,
-            )
+                }
+            }
         },
         bottomBar = {
             NavigationBar {
@@ -158,8 +171,8 @@ private fun App(store: Store, startInSetup: Boolean = false) {
                             tabIndex = t.ordinal
                         },
                         icon = { Icon(t.icon, contentDescription = stringResource(t.labelRes)) },
-                        label = if (LocalDensity.current.fontScale > 1.1f) null else ({
-                            Text(stringResource(if (t == Tab.AUTO) R.string.short_automation else t.labelRes),
+                        label = if (LocalDensity.current.fontScale > 1.4f) null else ({
+                            Text(stringResource(when (t) { Tab.AUTO -> R.string.short_automation; Tab.SETUP -> R.string.tab_settings_short; else -> t.labelRes }),
                                 style = MaterialTheme.typography.labelSmall, maxLines = 1,
                                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                         }),
@@ -190,17 +203,23 @@ private fun App(store: Store, startInSetup: Boolean = false) {
                 Column(
                     Modifier
                         .fillMaxSize()
-                        .verticalScroll(rememberScrollState()),
+                        .then(if (current == Tab.APPS) Modifier else Modifier.verticalScroll(rememberScrollState())),
                 ) {
                     when (current) {
-                        Tab.LIVE -> LiveScreen(store, onOpenSetup = { tabIndex = Tab.SETUP.ordinal }) {
-                            draft = draft.copy(pattern = it.pattern)
+                        Tab.LIVE -> LiveScreen(store, openConnection, browse = {
+                            browse = true
+                            tabIndex = Tab.AMBIENT.ordinal
+                        }, openRules = { start ->
+                            createRule = start
+                            tabIndex = Tab.APPS.ordinal
+                        }) { pattern ->
+                            if (pattern != null) draft = draft.copy(pattern = pattern)
                             tabIndex = Tab.AMBIENT.ordinal
                         }
-                        Tab.AMBIENT -> AmbientScreen(store, draft) { draft = it }
+                        Tab.AMBIENT -> AmbientScreen(store, draft, browse, { browse = false }) { draft = it }
                         Tab.AUTO -> SetupScreen(store, automation = true)
-                        Tab.APPS -> AppRulesScreen(store)
-                        Tab.SETUP -> SetupScreen(store)
+                        Tab.APPS -> AppRulesScreen(store, startNew = createRule) { createRule = false }
+                        Tab.SETUP -> SetupScreen(store, openConnection = connect) { connect = false }
                     }
                     Spacer(Modifier.height(28.dp))
                 }

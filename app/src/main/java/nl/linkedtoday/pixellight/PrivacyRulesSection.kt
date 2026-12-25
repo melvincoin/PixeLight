@@ -7,13 +7,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Mic
@@ -29,7 +26,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -104,14 +100,14 @@ fun PrivacyRulesSection(
                 active = rule.enabled,
                 heightDp = 34,
             )
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                FilledTonalButton(onClick = { onEdit(rule) }, modifier = Modifier.weight(1f)) {
+            androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth()) {
+                FilledTonalButton(onClick = { onEdit(rule) }) {
                     ButtonLabel(stringResource(R.string.common_edit))
                 }
-                FilledTonalButton(onClick = { onTest(rule) }, modifier = Modifier.weight(1f)) {
+                FilledTonalButton(onClick = { onTest(rule) }) {
                     ButtonLabel(stringResource(R.string.common_test))
                 }
-                TextButton(onClick = { onDelete(rule) }, modifier = Modifier.weight(1f)) {
+                TextButton(onClick = { onDelete(rule) }) {
                     ButtonLabel(stringResource(R.string.common_delete))
                 }
             }
@@ -173,33 +169,15 @@ fun PrivacyRuleEditorDialog(
     onSave: (PrivacyRule) -> Unit,
     onTest: (PrivacyRule) -> Unit,
 ) {
-    var edited by remember(rule) { mutableStateOf(rule) }
+    var edited by androidx.compose.runtime.saveable.rememberSaveable(rule, stateSaver = privacySaver) { mutableStateOf(rule) }
     val replacesAnother = existing.any { it.id == edited.id && it != rule }
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        shape = MaterialTheme.shapes.extraLarge,
-        title = {
-            Text(
-                if (edited.isCatchAll) stringResource(R.string.rules_any_app)
-                else edited.appLabel.ifBlank { edited.pkg }
-            )
-        },
-        confirmButton = {
-            Button(onClick = { onSave(edited) }) {
-                ButtonLabel(stringResource(R.string.common_save))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                ButtonLabel(stringResource(R.string.common_cancel))
-            }
-        },
-        text = {
-            Column(
-                Modifier.heightIn(max = 540.dp).verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
-            ) {
+    FullPage(if (edited.isCatchAll) stringResource(R.string.rules_any_app) else edited.appLabel.ifBlank { edited.pkg },
+        onDismiss, { onSave(edited) }, edited != rule) {
+        PageBody {
+            PixelCard {
+                PreviewBand(Ambient(pattern = edited.pattern, color = edited.color, secondColor = edited.secondColor,
+                    speedMs = edited.speedMs, brightness = edited.brightness))
                 val microphone = stringResource(R.string.privacy_microphone)
                 val camera = stringResource(R.string.privacy_camera)
                 SegmentedSelector(
@@ -213,23 +191,16 @@ fun PrivacyRuleEditorDialog(
                 )
                 Caption(stringResource(R.string.privacy_observation_note))
 
-                PatternCarousel(
+                EffectChooser(
                     selected = edited.pattern,
                     options = PrivacyRule.selectablePatterns,
                     onSelect = { edited = edited.copy(pattern = it) },
                 )
                 if (edited.pattern == Pattern.GRADIENT) {
-                    ColorPicker(
-                        edited.color,
-                        { edited = edited.copy(color = it) },
-                        stringResource(R.string.style_gradient_start),
-                    )
-                    ColorPicker(
-                        edited.secondColor,
-                        { edited = edited.copy(secondColor = it) },
-                        stringResource(R.string.style_gradient_end),
-                    )
-                } else {
+                    GradientControl(edited.color, edited.secondColor) { first, second ->
+                        edited = edited.copy(color = first, secondColor = second)
+                    }
+                } else if (edited.pattern != Pattern.RAINBOW) {
                     ColorPicker(edited.color, { edited = edited.copy(color = it) })
                 }
 
@@ -280,6 +251,6 @@ fun PrivacyRuleEditorDialog(
                 }
                 if (replacesAnother) Caption(stringResource(R.string.privacy_replace_warning))
             }
-        },
-    )
+        }
+    }
 }

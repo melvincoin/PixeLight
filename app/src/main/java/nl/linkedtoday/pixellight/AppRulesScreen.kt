@@ -5,18 +5,16 @@ import android.content.pm.ApplicationInfo
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -24,18 +22,15 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -48,14 +43,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -82,17 +73,25 @@ private val ruleSaver = androidx.compose.runtime.saveable.Saver<AppRule, String>
     save = { it.toPrefsJson().toString() },
     restore = { AppRule.fromJson(org.json.JSONObject(it)) },
 )
+internal val privacySaver = androidx.compose.runtime.saveable.Saver<PrivacyRule, String>(
+    save = { it.toPrefsJson().toString() },
+    restore = { PrivacyRule.fromJson(org.json.JSONObject(it)) },
+)
 private val editorSaver = androidx.compose.runtime.saveable.Saver<RuleEditorState?, String>(
     save = { it?.let { editor -> editor.rule.toPrefsJson().put("new", editor.isNew).toString() } },
     restore = { org.json.JSONObject(it).let { obj -> RuleEditorState(AppRule.fromJson(obj), obj.getBoolean("new")) } },
 )
 
 /** "Show X for app Y" rules, plus the per-chat rules nested under the app they belong to. */
+
+private val appSaver = androidx.compose.runtime.saveable.Saver<InstalledApp?, String>(
+    save = { it?.let { app -> app.pkg + "|" + app.label } },
+    restore = { InstalledApp(it.substringBefore("|"), it.substringAfter("|"), null) },
+)
+
 @Composable
-fun AppRulesScreen(store: Store, privacyOnly: Boolean = false) {
+fun AppRulesScreen(store: Store, privacyOnly: Boolean = false, startNew: Boolean = false, started: () -> Unit = {}) {
     val studio = LocalStudio.current
-    var search by rememberSaveable { mutableStateOf("") }
-    var enabledOnly by rememberSaveable { mutableStateOf(false) }
     val ctx = LocalContext.current
     val resources = LocalResources.current
     val launchPreview = rememberPreviewLauncher(store)
@@ -136,15 +135,22 @@ fun AppRulesScreen(store: Store, privacyOnly: Boolean = false) {
     val faceDownNoticeAccepted by store.faceDownNoticeAccepted.collectAsStateWithLifecycle()
     val faceDownState by store.faceDownState.collectAsStateWithLifecycle()
     val faceDownSensorAvailable = remember(ctx) { ForegroundWatcher.hasFaceDownSensor(ctx) }
-    var picking by remember { mutableStateOf(false) }
-    var scoping by remember { mutableStateOf<InstalledApp?>(null) }
-    var pickingChatIn by remember { mutableStateOf<InstalledApp?>(null) }
+    var picking by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(startNew) {
+        if (startNew) { picking = true; started() }
+    }
+    var scoping by rememberSaveable(stateSaver = appSaver) { mutableStateOf<InstalledApp?>(null) }
+    var pickingChatIn by rememberSaveable(stateSaver = appSaver) { mutableStateOf<InstalledApp?>(null) }
     var editing by rememberSaveable(stateSaver = editorSaver) { mutableStateOf<RuleEditorState?>(null) }
-    var copyingFrom by remember { mutableStateOf<AppRule?>(null) }
-    var editingPrivacy by remember { mutableStateOf<PrivacyRule?>(null) }
-    var choosingPrivacyActivity by remember { mutableStateOf(false) }
-    var privacyPrefilledApp by remember { mutableStateOf<InstalledApp?>(null) }
-    var pickingPrivacyAppFor by remember { mutableStateOf<PrivacyActivity?>(null) }
+    var copyingFrom by rememberSaveable(stateSaver = androidx.compose.runtime.saveable.Saver<AppRule?, String>(
+        save = { it?.toPrefsJson()?.toString() }, restore = { AppRule.fromJson(org.json.JSONObject(it)) },
+    )) { mutableStateOf<AppRule?>(null) }
+    var editingPrivacy by rememberSaveable(stateSaver = androidx.compose.runtime.saveable.Saver<PrivacyRule?, String>(
+        save = { it?.toPrefsJson()?.toString() }, restore = { PrivacyRule.fromJson(org.json.JSONObject(it)) },
+    )) { mutableStateOf<PrivacyRule?>(null) }
+    var choosingPrivacyActivity by rememberSaveable { mutableStateOf(false) }
+    var privacyPrefilledApp by rememberSaveable(stateSaver = appSaver) { mutableStateOf<InstalledApp?>(null) }
+    var pickingPrivacyAppFor by rememberSaveable { mutableStateOf<PrivacyActivity?>(null) }
     val learnedPackages = remember(conversations) {
         conversations.mapTo(mutableSetOf()) { it.pkg }
     }
@@ -158,71 +164,22 @@ fun AppRulesScreen(store: Store, privacyOnly: Boolean = false) {
         }
     }
 
-    if (!privacyOnly) {
-        PixelCard(tone = 2) {
-            SectionTitle(stringResource(R.string.rules_section_title))
-            Caption(stringResource(R.string.rules_intro_apps))
-            Caption(stringResource(R.string.rules_intro_messaging))
-            androidx.compose.foundation.layout.FlowRow {
-                TextButton(onClick = { confirmExport = true }) { Text(stringResource(R.string.rules_export)) }
-                TextButton(onClick = { importRules.launch(arrayOf("application/json", "text/plain")) }) { Text(stringResource(R.string.rules_import)) }
-            }
-            Button(onClick = { picking = true }, modifier = Modifier.fillMaxWidth()) {
-                Icon(Icons.Rounded.Add, contentDescription = null)
-                Spacer(Modifier.width(8.dp))
-                ButtonLabel(stringResource(R.string.rules_add))
-            }
-        }
 
-        // Preserve the existing cards and editors; only apps with several rules need a group header.
-        if (rules.isNotEmpty()) {
-            OutlinedTextField(search, { search = it }, Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                label = { Text(stringResource(R.string.search_rules)) }, singleLine = true)
-            Column(Modifier.padding(horizontal = 16.dp)) {
-                ToggleRow(stringResource(R.string.enabled_only), enabledOnly) { enabledOnly = it }
+    if (!privacyOnly) RulesList(
+        rules, lastMatch,
+        edit = { editing = RuleEditorState(it, false) },
+        duplicate = { editing = RuleEditorState(it.copy(stableId = java.util.UUID.randomUUID().toString()), true) },
+        toggle = { store.upsertRule(it.copy(enabled = !it.enabled)) },
+        test = { rule ->
+            scope.launch {
+                val color = if (rule.useAppColor) AppColor.colorFor(ctx, rule.pkg) ?: rule.color else rule.color
+                launchPreview(rule.pattern, color, rule.speedMs, rule.brightness, rule.durationMs, rule.effectiveLook(color))
             }
-        }
-        val filtered = visibleRules(rules, search, enabledOnly)
-        if (filtered.isEmpty()) Caption(stringResource(R.string.no_rules), Modifier.padding(16.dp))
-        filtered.groupBy { it.pkg }.forEach { (pkg, group) ->
-            key(pkg) {
-                var expanded by remember { mutableStateOf(true) }
-                if (group.size > 1) {
-                    TextButton(onClick = { expanded = !expanded }, modifier = Modifier.fillMaxWidth()) {
-                        Text(stringResource(R.string.rules_group, ruleLabel(group.first()), group.size) + if (expanded) " ▴" else " ▾")
-                    }
-                }
-                if (expanded) group.forEachIndexed { index, rule ->
-                    key(rule.id) {
-                        Column {
-                            RuleCard(
-                                rule = rule,
-                                chat = knownConversation(rule, conversations),
-                                lastMatchedMs = lastMatch[rule.id],
-                                onToggle = { store.upsertRule(rule.copy(enabled = it)) },
-                                onEdit = { editing = RuleEditorState(rule, isNew = false) },
-                                onTest = {
-                                    scope.launch {
-                                        val color = if (rule.useAppColor) AppColor.colorFor(ctx, rule.pkg) ?: rule.color else rule.color
-                                        launchPreview(rule.pattern, color, rule.speedMs, rule.brightness, rule.durationMs, look = rule.effectiveLook(color))
-                                    }
-                                },
-                                onDelete = { store.removeRule(rule) },
-                            )
-                            TextButton(onClick = {
-                                editing = RuleEditorState(rule.copy(stableId = java.util.UUID.randomUUID().toString()), true)
-                            }) { Text(stringResource(R.string.duplicate)) }
-                            if (group.size > 1 && filtered.size == rules.size) Row {
-                                TextButton(onClick = { store.moveRule(rule, -1) }, enabled = index > 0) { Text(stringResource(R.string.rules_move_up)) }
-                                TextButton(onClick = { store.moveRule(rule, 1) }, enabled = index < group.lastIndex) { Text(stringResource(R.string.rules_move_down)) }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-    }
+        },
+        move = store::moveRule, delete = store::removeRule,
+        export = { confirmExport = true },
+        onImport = { importRules.launch(arrayOf("application/json", "text/plain")) },
+    )
     if (confirmExport) AlertDialog(
         onDismissRequest = { confirmExport = false },
         title = { Text(stringResource(R.string.rules_export)) },
@@ -320,7 +277,8 @@ fun AppRulesScreen(store: Store, privacyOnly: Boolean = false) {
 
     editing?.let { editor ->
         val rule = editor.rule
-        RuleEditorDialog(
+        key(rule.id) { RuleEditorPage(
+            store = store,
             rule = rule,
             isNew = editor.isNew,
             // The whole rule set travels into the editor because rule identity is derived from
@@ -345,16 +303,12 @@ fun AppRulesScreen(store: Store, privacyOnly: Boolean = false) {
             faceDownSensorAvailable = faceDownSensorAvailable,
             faceDownState = faceDownState,
             onAcceptFaceDownNotice = store::acceptFaceDownNotice,
-            onCopy = if (editor.isNew || rule.isConversationRule) null else ({ draft ->
-                editing = null
-                copyingFrom = draft
-            }),
-            onAddPrivacy = if (rule.isConversationRule || rule.isCatchAll) null else ({
-                editing = null
-                privacyPrefilledApp = InstalledApp(rule.pkg, rule.label, null)
+            onCopy = if (editor.isNew) null else ({ draft -> copyingFrom = draft }),
+            onAddPrivacy = { current ->
+                privacyPrefilledApp = InstalledApp(current.pkg, current.label, null)
                 choosingPrivacyActivity = true
-            }),
-        )
+            },
+        ) }
     }
 
     copyingFrom?.let { source ->
@@ -420,147 +374,6 @@ fun AppRulesScreen(store: Store, privacyOnly: Boolean = false) {
     }
 }
 
-/**
- * One rule.
- *
- * [chat] is the conversation this rule names as HiLight last saw it, which is where the group badge
- * comes from — the rule itself stores only what the matcher needs. [lastMatchedMs] is null when the
- * rule has never fired, and saying so plainly matters: a per-contact rule that silently matches
- * nothing looks identical to one that works until the day you need it.
- */
-@Composable
-private fun RuleCard(
-    rule: AppRule,
-    chat: ConversationRef?,
-    lastMatchedMs: Long?,
-    onToggle: (Boolean) -> Unit,
-    onEdit: () -> Unit,
-    onTest: () -> Unit,
-    onDelete: () -> Unit,
-) {
-    val haptics = LocalHapticFeedback.current
-    val perChat = rule.isConversationRule
-    val context = LocalContext.current
-    val iconColor by produceState<Int?>(null, rule.pkg, rule.useAppColor) {
-        value = if (rule.useAppColor && !rule.isCatchAll) AppColor.colorFor(context, rule.pkg) else null
-    }
-    val shownColor = if (rule.useAppColor) iconColor ?: rule.color else rule.color
-    // A per-chat rule is inset and a shade darker than the cards around it, so it reads as hanging
-    // off the app above rather than as another app of its own.
-    PixelCard(
-        modifier = if (perChat) Modifier.padding(start = 14.dp) else Modifier,
-        tone = if (perChat) 0 else 1,
-    ) {
-        Row(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Row(
-                Modifier.fillMaxWidth(0.72f),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                AppIcon(InstalledApp(rule.pkg, rule.label, null))
-                if (!rule.randomColor) {
-                    Box(
-                        Modifier
-                            .size(14.dp)
-                            .background(Color(shownColor), CircleShape)
-                    )
-                }
-                Column {
-                    if (perChat) {
-                        Caption(ruleLabel(rule))
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            Text(
-                                rule.conversationName ?: ruleLabel(rule),
-                                style = MaterialTheme.typography.titleMedium,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f, fill = false),
-                            )
-                            // The rule's own field is consulted alongside the learned chat because
-                            // the learned list is not a reliable source for this: it is capped at
-                            // ConversationRef.MAX_REMEMBERED, the user can clear it from the setup
-                            // screen, and a rule made through the contact picker was never in it at
-                            // all. Reading only the list made the badge vanish in all three cases,
-                            // which is exactly what conversationIsGroup was added to prevent.
-                            when {
-                                chat?.isGroup == true || rule.conversationIsGroup ->
-                                    ConversationBadge(stringResource(R.string.chat_badge_group))
-
-                                rule.includeGroups ->
-                                    ConversationBadge(stringResource(R.string.rules_badge_groups_too))
-                            }
-                        }
-                    } else {
-                        Text(ruleLabel(rule), style = MaterialTheme.typography.titleMedium)
-                    }
-                    // One format string rather than three fragments joined with a separator: the
-                    // order of "what it looks like" and "when it fires" is not the same in every
-                    // language, and neither is the punctuation between them.
-                    Caption(
-                        stringResource(
-                            R.string.rules_card_summary,
-                            if (rule.randomColor) stringResource(R.string.rules_random_colour)
-                            else if (rule.useAppColor) stringResource(R.string.rules_app_color)
-                            else stringResource(rule.pattern.labelRes),
-                            if (rule.trigger == Trigger.NOTIFICATION)
-                                stringResource(R.string.rules_trigger_notification_short)
-                            else stringResource(R.string.rules_trigger_foreground_short),
-                        )
-                    )
-                    Caption(formatDuration(rule.durationMs))
-                    if (rule.keyword.isNotBlank()) Caption(stringResource(R.string.rules_keyword_summary, rule.keyword))
-                    if (rule.trigger == Trigger.NOTIFICATION) {
-                        // "Matched", not "fired": the match is recorded even when a guard — quiet
-                        // hours, the battery floor, the master switch — swallowed the flash, and
-                        // "your rule matched but quiet hours ate it" is the more useful answer.
-                        Caption(
-                            if (lastMatchedMs != null) {
-                                stringResource(
-                                    R.string.rules_last_matched, relativeAgo(lastMatchedMs),
-                                )
-                            } else {
-                                stringResource(R.string.rules_not_matched_yet)
-                            }
-                        )
-                    }
-                }
-            }
-            Switch(
-                checked = rule.enabled,
-                onCheckedChange = {
-                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                    onToggle(it)
-                },
-            )
-        }
-        LedStrip(
-            rule.pattern,
-            rule.effectiveLook(shownColor),
-            active = rule.enabled,
-            animate = false,
-            heightDp = 34,
-        )
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            FilledTonalButton(onClick = onEdit, modifier = Modifier.weight(1f)) {
-                ButtonLabel(stringResource(R.string.common_edit))
-            }
-            FilledTonalButton(onClick = onTest, modifier = Modifier.weight(1f)) {
-                ButtonLabel(stringResource(R.string.common_test))
-            }
-            TextButton(onClick = onDelete, modifier = Modifier.weight(1f)) {
-                ButtonLabel(stringResource(R.string.common_delete))
-            }
-        }
-    }
-}
-
 @Composable
 fun AppPickerDialog(
     onDismiss: () -> Unit,
@@ -571,7 +384,7 @@ fun AppPickerDialog(
     excludePackage: String? = null,
 ) {
     val ctx = LocalContext.current
-    var query by remember { mutableStateOf("") }
+    var query by rememberSaveable { mutableStateOf("") }
     val apps by produceState(initialValue = emptyList<InstalledApp>(), alsoOffer, excludePackage) {
         value = withContext(Dispatchers.IO) {
             val pm = ctx.packageManager
@@ -599,31 +412,21 @@ fun AppPickerDialog(
     // something the package manager can be asked for — and it travels into the rule as the label.
     val anyAppLabel = stringResource(R.string.rules_any_app)
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        shape = MaterialTheme.shapes.extraLarge,
-        confirmButton = {
-            TextButton(onClick = onDismiss) { ButtonLabel(stringResource(R.string.common_cancel)) }
-        },
-        title = { Text(stringResource(R.string.rules_picker_title)) },
-        text = {
-            Column {
-                OutlinedTextField(
-                    value = query,
-                    onValueChange = { query = it },
-                    label = { Text(stringResource(R.string.rules_picker_search)) },
-                    shape = MaterialTheme.shapes.medium,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                val shown = apps.filter { it.label.contains(query, ignoreCase = true) }
-                LazyColumn(Modifier.heightIn(max = 380.dp)) {
-                    // a rule that covers every app without one of its own
-                    if (excludePackage != AppRule.ANY_APP) {
+    FullPage(stringResource(R.string.rules_picker_title), onDismiss) {
+        val focus = androidx.compose.ui.platform.LocalFocusManager.current
+        Column(Modifier.fillMaxSize().padding(horizontal = Gutter)) {
+            OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(),
+                label = { Text(stringResource(R.string.rules_picker_search)) },
+                shape = MaterialTheme.shapes.medium, singleLine = true)
+            val shown = apps.filter { it.label.contains(query, true) || it.pkg.contains(query, true) }
+            LazyColumn(Modifier.weight(1f)) {
+                    if (excludePackage != AppRule.ANY_APP && anyAppLabel.contains(query, true)) {
                         item(key = AppRule.ANY_APP) {
                             Row(
                                 Modifier
                                     .fillMaxWidth()
                                     .clickable {
+                                        focus.clearFocus()
                                         onPick(InstalledApp(AppRule.ANY_APP, anyAppLabel, null))
                                     }
                                     .padding(vertical = 12.dp),
@@ -644,7 +447,7 @@ fun AppPickerDialog(
                         Row(
                             Modifier
                                 .fillMaxWidth()
-                                .clickable { onPick(app) }
+                                .clickable { focus.clearFocus(); onPick(app) }
                                 .padding(vertical = 10.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -654,13 +457,12 @@ fun AppPickerDialog(
                         }
                     }
                 }
-            }
-        },
-    )
+        }
+    }
 }
 
 @Composable
-private fun AppIcon(app: InstalledApp) {
+internal fun AppIcon(app: InstalledApp) {
     val ctx = LocalContext.current
     val bmp by produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, app.pkg) {
         val info = app.info
@@ -671,23 +473,14 @@ private fun AppIcon(app: InstalledApp) {
         }
     }
     Box(Modifier.size(32.dp)) {
+        if (bmp == null) Icon(Icons.Rounded.Apps, null, Modifier.size(32.dp))
         bmp?.let { Image(it, contentDescription = null, modifier = Modifier.size(32.dp)) }
     }
 }
 
-/**
- * The rule editor.
- *
- * [chatIsGroup] says whether the conversation this rule names is itself a group, which decides
- * whether the "also in groups" toggle means anything: a rule naming a group already fires for
- * everything said in it, so the toggle would be a control that does nothing.
- *
- * [existing] is every saved rule, needed because [AppRule.id] is built out of the package, the
- * trigger and the conversation — two of which this dialog can change. Saving is id-keyed, so an edit
- * that walks onto another rule's id replaces it, and only the full list can see that coming.
- */
 @Composable
-private fun RuleEditorDialog(
+private fun RuleEditorPage(
+    store: Store,
     rule: AppRule,
     isNew: Boolean,
     existing: List<AppRule>,
@@ -702,11 +495,10 @@ private fun RuleEditorDialog(
     faceDownState: FaceDownState,
     onAcceptFaceDownNotice: () -> Unit,
     onCopy: ((AppRule) -> Unit)?,
-    onAddPrivacy: (() -> Unit)?,
+    onAddPrivacy: (AppRule) -> Unit,
 ) {
     var r by rememberSaveable(rule.id, stateSaver = ruleSaver) { mutableStateOf(rule) }
     var confirmingFaceDown by remember { mutableStateOf(false) }
-    var pickingPreset by remember { mutableStateOf(false) }
     var pickingExcludedApp by remember { mutableStateOf(false) }
     val ctx = LocalContext.current
     var iconColor by remember(r.pkg) { mutableStateOf<Int?>(null) }
@@ -715,119 +507,113 @@ private fun RuleEditorDialog(
     }
     val previewRule = if (r.useAppColor) r.copy(color = iconColor ?: r.color) else r
 
-    /*
-     * Whether saving would land on a rule other than the one being edited.
-     *
-     * A new copy has no saved identity of its own, so every occupied destination is a replacement,
-     * even when all of its values happen to equal the saved rule. An edit may still occupy its own
-     * id without warning.
-     */
-    val replacesAnother = remember(r.id, rule, existing, isNew) {
-        replacesExistingRule(existing, r, rule, isNew)
-    }
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        shape = MaterialTheme.shapes.extraLarge,
-        title = {
-            Text(
-                if (r.isConversationRule) {
-                    stringResource(
-                        R.string.rules_editor_title_chat,
-                        ruleLabel(r),
-                        r.conversationName.orEmpty(),
-                    )
-                } else {
-                    ruleLabel(r)
-                }
-            )
+    var pickingTarget by rememberSaveable { mutableStateOf(false) }
+    var scopeTarget by rememberSaveable(stateSaver = appSaver) { mutableStateOf<InstalledApp?>(null) }
+    var chatTarget by rememberSaveable(stateSaver = appSaver) { mutableStateOf<InstalledApp?>(null) }
+    val replaces = replacesExistingRule(existing, r, rule, isNew)
+    val advanced = r.ignoreSilent || r.repeatWhilePending || r.includeGroups || r.keyword.isNotBlank() ||
+        r.onlyWhenScreenOff || r.onlyWhenFaceDown || r.excludedPackages.isNotEmpty()
+    val triggerName = stringResource(if (r.trigger == Trigger.NOTIFICATION) R.string.rule_short_notify else R.string.rule_short_open)
+    val look = previewRule.effectiveLook()
+    val compact = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp < 540
+    FullPage(stringResource(if (isNew) R.string.rules_add else R.string.rule_edit),
+        back = onDismiss, save = { onSave(r) }, dirty = isNew || rule != r,
+        pinned = {
+            if (!compact) Box(Modifier.padding(horizontal = Gutter)) { PreviewBand(look) }
         },
-        confirmButton = {
-            Button(onClick = { onSave(r) }) { ButtonLabel(stringResource(R.string.common_save)) }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { ButtonLabel(stringResource(R.string.common_cancel)) }
-        },
-        text = {
-            Column(
-                Modifier
-                    .heightIn(max = 520.dp)
-                    .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
-            ) {
-                LedStrip(
-                    r.pattern,
-                    previewRule.effectiveLook(),
-                    heightDp = 38,
-                )
-
-                if (r.isConversationRule) {
-                    // A per-chat rule is resolved from a posted notification, so "while open" has
-                    // nothing to read a sender out of. Offering it here would only let the user
-                    // build a rule that can never match.
-                    Caption(stringResource(R.string.rules_per_chat_notifications_only))
-                    ConversationMatchNote(
-                        edited = r,
-                        stored = rule,
-                        onForgetKey = { r = r.copy(conversationKey = null) },
-                    )
-                } else {
-                    // Both labels are read before the selector rather than inside its label lambda,
-                    // which is a plain function and so cannot reach a resource itself.
-                    val onNotification = stringResource(R.string.rules_trigger_notification)
-                    val whileOpen = stringResource(R.string.rules_trigger_foreground)
-                    SegmentedSelector(
-                        options = listOf(Trigger.NOTIFICATION, Trigger.FOREGROUND),
-                        selected = r.trigger,
-                        label = { if (it == Trigger.NOTIFICATION) onNotification else whileOpen },
-                        onSelect = { r = r.copy(trigger = it, useAppColor = if (it == Trigger.NOTIFICATION) r.useAppColor else false) },
-                    )
-                    Caption(stringResource(R.string.rules_priority_hint))
+        bottom = {
+            androidx.compose.material3.FilledTonalButton({ onTest(previewRule) },
+                Modifier.padding(horizontal = Gutter, vertical = 4.dp).fillMaxWidth().heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.test_short))
+            }
+        }) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Gutter),
+            verticalArrangement = Arrangement.spacedBy(Gap)) {
+            if (compact) PreviewBand(look)
+            Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable { pickingTarget = true },
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                AppIcon(InstalledApp(r.pkg, r.label, null))
+                Column(Modifier.weight(1f)) {
+                    Text(r.conversationName?.takeIf { it.isNotBlank() } ?: ruleLabel(r), style = MaterialTheme.typography.titleMedium)
+                    Caption(if (r.isConversationRule) ruleLabel(r) + " · " + triggerName else triggerName)
                 }
-
-                TextButton(onClick = { pickingPreset = true }, modifier = Modifier.fillMaxWidth()) {
-                    ButtonLabel(stringResource(R.string.rules_use_saved_look))
-                }
-                PatternCarousel(
-                    selected = r.pattern,
-                    options = Pattern.entries.filter { it != Pattern.OFF && it != Pattern.CUSTOM },
-                    onSelect = { r = r.copy(pattern = it) },
-                )
-
-                if (r.pattern != Pattern.CUSTOM && r.trigger == Trigger.NOTIFICATION) {
-                    ToggleRow(stringResource(R.string.rules_app_color), r.useAppColor) {
-                        r = r.copy(useAppColor = it, randomColor = if (it) false else r.randomColor)
-                    }
-                    if (r.useAppColor) Caption(stringResource(R.string.rules_app_color_hint))
-                }
-                if (r.pattern != Pattern.CUSTOM) {
-                    ToggleRow(
-                        stringResource(R.string.rules_random_colour_each_time), r.randomColor,
-                    ) { r = r.copy(randomColor = it, useAppColor = if (it) false else r.useAppColor) }
-                }
-                if (!r.randomColor && r.pattern != Pattern.CUSTOM) {
-                    ColorPicker(r.color, { r = r.copy(color = it, useAppColor = false) })
-                    if (r.pattern == Pattern.GRADIENT) {
-                        Caption(stringResource(R.string.rules_gradient_second_colour))
-                        ColorPicker(r.effectiveLook().secondColor, {
-                            r = r.withLook(r.effectiveLook().copy(secondColor = it))
-                        })
+                Icon(androidx.compose.material.icons.Icons.Rounded.Edit, stringResource(R.string.rule_target))
+            }
+            if (!r.isConversationRule) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(Gap)) {
+                    Trigger.entries.forEach { trigger ->
+                        Choice(stringResource(if (trigger == Trigger.NOTIFICATION) R.string.rule_short_notify else R.string.rule_short_open),
+                            r.trigger == trigger) {
+                            r = r.copy(trigger = trigger, useAppColor = trigger == Trigger.NOTIFICATION && r.useAppColor)
+                        }
                     }
                 }
-                if (r.pattern == Pattern.CUSTOM) {
-                    Caption(stringResource(R.string.rules_custom_saved_look))
+            }
+            if (replaces) Caption(stringResource(R.string.rules_replace_warning))
+            EffectChooser(r.pattern, Pattern.entries.filter { it != Pattern.OFF && it != Pattern.CUSTOM },
+                onSelect = { r = r.copy(pattern = it) }, look = look, presets = presets,
+                onPreset = { r = r.withLook(it).copy(useAppColor = false) })
+            if (r.pattern == Pattern.CUSTOM) Caption(stringResource(R.string.rules_custom_saved_look))
+            else if (r.pattern != Pattern.RAINBOW && r.pattern != Pattern.RANDOM) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(Gap)) {
+                    Choice(stringResource(R.string.fixed_color), !r.randomColor && !r.useAppColor) {
+                        r = r.copy(randomColor = false, useAppColor = false)
+                    }
+                    if (r.trigger == Trigger.NOTIFICATION && !r.isCatchAll) {
+                        Choice(stringResource(R.string.rules_app_color), r.useAppColor) {
+                            r = r.copy(useAppColor = true, randomColor = false)
+                        }
+                    }
+                    Choice(stringResource(R.string.rules_random_colour), r.randomColor) {
+                        r = r.copy(randomColor = true, useAppColor = false)
+                    }
                 }
+                if (!r.randomColor) {
+                    if (r.pattern == Pattern.GRADIENT) GradientControl(look.color, look.secondColor) { first, second ->
+                        r = r.withLook(look.copy(color = first, secondColor = second)).copy(useAppColor = false)
+                    } else if (!r.useAppColor) ColorPicker(r.color, { r = r.copy(color = it) })
+                }
+            }
+            androidx.compose.material3.HorizontalDivider()
+            if (r.trigger == Trigger.NOTIFICATION) {
+                GatedDurationSlider(
+                    label = stringResource(R.string.rules_show_for),
+                    valueMs = r.durationMs,
+                    minMs = 2_000,
+                    safeMaxMs = Limits.WARN_ABOVE_MS,
+                    extendedMaxMs = Limits.RULE_MAX_MS,
+                    unlockLabel = stringResource(R.string.rules_allow_one_minute),
+                    warnFirst = stringResource(R.string.rules_duration_warn_first_title) to
+                        stringResource(R.string.rules_duration_warn_first_body),
+                    warnSecond = stringResource(R.string.rules_duration_warn_second_title) to
+                        stringResource(R.string.rules_duration_warn_second_body),
+                    onChange = { r = r.copy(durationMs = it) },
+                )
+            }
+            if (r.pattern.usesSpeed) {
+                PixelSlider(
+                    stringResource(R.string.rules_time_per_cycle),
+                    r.speedMs.toFloat(),
+                    150f..5000f,
+                    { r = r.copy(speedMs = it.toInt()) },
+                    typeInSeconds = true,
+                ) { formatDuration(it.toInt()) }
+            }
+            PixelSlider(
+                stringResource(R.string.rules_brightness), r.brightness, 0.05f..1f,
+                { r = r.copy(brightness = it) },
+            ) { stringResource(R.string.common_percent, (it * 100).toInt()) }
 
+            androidx.compose.material3.HorizontalDivider()
+            Disclosure(stringResource(R.string.rule_advanced), advanced) {
                 if (r.trigger == Trigger.NOTIFICATION) {
                     ToggleRow(stringResource(R.string.rules_ignore_silent), r.ignoreSilent) {
                         r = r.copy(ignoreSilent = it)
                     }
-                    Caption(stringResource(R.string.rules_ignore_silent_hint))
                     ToggleRow(stringResource(R.string.rules_repeat_pending), r.repeatWhilePending) {
                         r = r.copy(repeatWhilePending = it)
                     }
                     if (r.repeatWhilePending) {
-                        Caption(stringResource(R.string.rules_repeat_pending_hint))
                         Caption(stringResource(R.string.rules_repeat_sleep_hint))
                         SegmentedSelector(
                             options = listOf(1000, 2000, 3000), selected = r.safeRepeatPulseMs,
@@ -864,7 +650,7 @@ private fun RuleEditorDialog(
                         }
                     }
                     if (r.isConversationRule) {
-                        if (chatIsGroup) {
+                        if (r.conversationIsGroup || (chatIsGroup && r.conversationName == rule.conversationName && rule.pkg == r.pkg)) {
                             Caption(stringResource(R.string.rules_chat_is_group))
                         } else {
                             ToggleRow(
@@ -872,7 +658,6 @@ private fun RuleEditorDialog(
                             ) {
                                 r = r.copy(includeGroups = it)
                             }
-                            Caption(stringResource(R.string.rules_include_groups_hint))
                         }
                     }
                     OutlinedTextField(
@@ -882,19 +667,6 @@ private fun RuleEditorDialog(
                         singleLine = true,
                         shape = MaterialTheme.shapes.medium,
                         modifier = Modifier.fillMaxWidth(),
-                    )
-                    GatedDurationSlider(
-                        label = stringResource(R.string.rules_show_for),
-                        valueMs = r.durationMs,
-                        minMs = 2_000,
-                        safeMaxMs = Limits.WARN_ABOVE_MS,
-                        extendedMaxMs = Limits.RULE_MAX_MS,
-                        unlockLabel = stringResource(R.string.rules_allow_one_minute),
-                        warnFirst = stringResource(R.string.rules_duration_warn_first_title) to
-                            stringResource(R.string.rules_duration_warn_first_body),
-                        warnSecond = stringResource(R.string.rules_duration_warn_second_title) to
-                            stringResource(R.string.rules_duration_warn_second_body),
-                        onChange = { r = r.copy(durationMs = it) },
                     )
                     ToggleRow(
                         stringResource(R.string.rules_only_screen_off), r.onlyWhenScreenOff,
@@ -943,74 +715,38 @@ private fun RuleEditorDialog(
                         }
                     }
                 }
-                if (r.pattern.usesSpeed) {
-                    PixelSlider(
-                        stringResource(R.string.rules_time_per_cycle),
-                        r.speedMs.toFloat(),
-                        150f..5000f,
-                        { r = r.copy(speedMs = it.toInt()) },
-                        typeInSeconds = true,
-                    ) { formatDuration(it.toInt()) }
-                    r.pattern.cycleMeaningRes?.let { Caption(stringResource(it)) }
-                }
-                PixelSlider(
-                    stringResource(R.string.rules_brightness), r.brightness, 0.05f..1f,
-                    { r = r.copy(brightness = it) },
-                ) { stringResource(R.string.common_percent, (it * 100).toInt()) }
 
-                FilledTonalButton(onClick = { onTest(previewRule) }, modifier = Modifier.fillMaxWidth()) {
-                    ButtonLabel(stringResource(R.string.rules_test_on_leds))
+                if (r.isConversationRule) ConversationMatchNote(r, rule) { r = r.copy(conversationKey = null) }
+                if (!r.isConversationRule && onCopy != null) TextButton({ onCopy(r) }) {
+                    Text(stringResource(R.string.rules_copy_settings))
                 }
-
-                if (onCopy != null) {
-                    TextButton(onClick = { onCopy(r) }, modifier = Modifier.fillMaxWidth()) {
-                        ButtonLabel(stringResource(R.string.rules_copy_settings))
-                    }
+                if (!r.isConversationRule && !r.isCatchAll) TextButton({ onAddPrivacy(r) }) {
+                    Text(stringResource(R.string.privacy_add_for_app))
                 }
-
-                if (onAddPrivacy != null) {
-                    TextButton(onClick = onAddPrivacy, modifier = Modifier.fillMaxWidth()) {
-                        ButtonLabel(stringResource(R.string.privacy_add_for_app))
-                    }
-                }
-
-                // Last in the column, so it is the final thing read before Save. The save is not
-                // blocked: replacing a rule is sometimes exactly what the user means, and there is
-                // no way to keep both while they share an id. Only the silence was the problem.
-                if (replacesAnother) {
-                    Caption(stringResource(R.string.rules_replace_warning))
-                }
+                InfoText(stringResource(R.string.rules_priority_hint))
             }
+        }
+    }
+    if (pickingTarget) AppPickerDialog(
+        alsoOffer = learnedPackages, onDismiss = { pickingTarget = false },
+        onPick = { target ->
+            pickingTarget = false
+            if (target.pkg == AppRule.ANY_APP) r = r.retarget(target.pkg, target.label)
+            else scopeTarget = target
         },
     )
-
-    if (pickingPreset) {
-        AlertDialog(
-            onDismissRequest = { pickingPreset = false },
-            title = { Text(stringResource(R.string.rules_use_saved_look)) },
-            confirmButton = {
-                TextButton(onClick = { pickingPreset = false }) {
-                    ButtonLabel(stringResource(R.string.common_cancel))
-                }
-            },
-            text = {
-                val available = presets.filter { it.ambient.pattern != Pattern.OFF }
-                if (available.isEmpty()) {
-                    Text(stringResource(R.string.rules_saved_look_empty))
-                } else {
-                    LazyColumn(Modifier.heightIn(max = 380.dp)) {
-                        items(available, key = { it.name }) { preset ->
-                            TextButton(onClick = {
-                                r = r.withLook(preset.ambient).copy(useAppColor = false)
-                                pickingPreset = false
-                            }, modifier = Modifier.fillMaxWidth()) {
-                                Text(preset.name)
-                            }
-                        }
-                    }
-                }
-            },
-        )
+    scopeTarget?.let { target ->
+        RuleScopeDialog(target.label, { scopeTarget = null }) {
+            scopeTarget = null
+            if (it == RuleScope.ONE_CHAT) chatTarget = target
+            else r = r.retarget(target.pkg, target.label)
+        }
+    }
+    chatTarget?.let { target ->
+        ConversationPickerDialog(store, target.pkg, target.label, { chatTarget = null }) {
+            r = r.retarget(target.pkg, target.label, it)
+            chatTarget = null
+        }
     }
     if (pickingExcludedApp) {
         AppPickerDialog(
@@ -1077,7 +813,6 @@ private fun ConversationMatchNote(edited: AppRule, stored: AppRule, onForgetKey:
             TextButton(onClick = onForgetKey) {
                 ButtonLabel(stringResource(R.string.rules_relearn_chat))
             }
-            Caption(stringResource(R.string.rules_relearn_hint))
         }
     }
 }

@@ -1,32 +1,19 @@
 package nl.linkedtoday.pixellight
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.OutlinedTextField
@@ -34,7 +21,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -43,12 +29,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.scale
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import android.widget.Toast
@@ -56,18 +38,15 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 /** The always-on look: pattern, colours, timing. */
 @Composable
-fun AmbientScreen(store: Store, ambient: Ambient, change: (Ambient) -> Unit) {
+fun AmbientScreen(store: Store, ambient: Ambient, browse: Boolean, browsed: () -> Unit, change: (Ambient) -> Unit) {
     var selection by rememberSaveable { mutableIntStateOf(1) }
 
+    val presets by store.presets.collectAsStateWithLifecycle()
     PixelCard(tone = 2) {
         SectionTitle(stringResource(R.string.simulation))
-        LedStrip(ambient.pattern, ambient, active = true, heightDp = 46)
-        PatternCarousel(
-            selected = ambient.pattern,
-            options = Pattern.entries,
-            onSelect = { change(ambient.copy(pattern = it)) },
-        )
-        StudioControls(store, ambient, change)
+        PreviewBand(ambient, 54)
+        EffectChooser(ambient.pattern, Pattern.entries, { change(ambient.copy(pattern = it)) },
+            ambient, presets, change, browse, browsed)
     }
 
     // options morph rather than jump when the pattern changes
@@ -127,7 +106,7 @@ fun AmbientScreen(store: Store, ambient: Ambient, change: (Ambient) -> Unit) {
                         else stringResource(R.string.duration_ms, it.toInt())
                     }
                     val wallpaper = wallpaperLedColours()
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Gap)) {
                         FilledTonalButton(
                             onClick = {
                                 change(
@@ -135,42 +114,29 @@ fun AmbientScreen(store: Store, ambient: Ambient, change: (Ambient) -> Unit) {
                                         perLed = List(LED_COUNT) { i -> Renderer.hsv(i * 360f / LED_COUNT) })
                                 )
                             },
-                            modifier = Modifier.weight(1f),
                         ) { ButtonLabel(stringResource(Pattern.RAINBOW.shortLabelRes)) }
                         FilledTonalButton(
                             onClick = { change(ambient.copy(perLed = wallpaper)) },
-                            modifier = Modifier.weight(1f),
                         ) { ButtonLabel(stringResource(R.string.style_wallpaper)) }
                         FilledTonalButton(
                             onClick = {
                                 change(ambient.copy(perLed = List(LED_COUNT) { ambient.color }))
                             },
-                            modifier = Modifier.weight(1f),
                         ) { ButtonLabel(stringResource(R.string.pattern_solid)) }
                     }
                 }
 
                 Pattern.GRADIENT -> PixelCard {
-                    SectionTitle(stringResource(R.string.pattern_gradient))
-                    ColorPicker(
-                        ambient.color,
-                        { change(ambient.copy(color = it)) },
-                        stringResource(R.string.style_gradient_start),
-                    )
-                    ColorPicker(
-                        ambient.secondColor,
-                        { change(ambient.copy(secondColor = it)) },
-                        stringResource(R.string.style_gradient_end),
-                    )
+                    GradientControl(ambient.color, ambient.secondColor) { first, second ->
+                        change(ambient.copy(color = first, secondColor = second))
+                    }
                 }
-
                 Pattern.OFF -> PixelCard {
                     SectionTitle(stringResource(R.string.pattern_off))
                     Caption(stringResource(R.string.style_off_body))
                 }
 
                 else -> PixelCard {
-                    SectionTitle(stringResource(R.string.style_colour))
                     ColorPicker(ambient.color, { change(ambient.copy(color = it)) })
                 }
             }
@@ -195,11 +161,11 @@ fun AmbientScreen(store: Store, ambient: Ambient, change: (Ambient) -> Unit) {
                         0.02f..1f,
                         { change(ambient.copy(brightness = it)) },
                     ) { stringResource(R.string.style_percent, (it * 100).toInt()) }
-                    Caption(stringResource(R.string.style_brightness_note))
                 }
             }
         }
     }
+    PixelCard { StudioControls(store, ambient, change) }
     PresetsCard(store, ambient, change)
 }
 
@@ -221,49 +187,24 @@ private fun PresetsCard(store: Store, ambient: Ambient, change: (Ambient) -> Uni
         if (presets.isEmpty()) {
             Caption(stringResource(R.string.style_presets_empty))
         } else {
-            Row(
-                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                presets.forEach { preset ->
-                    Row(
-                        Modifier
-                            .background(
-                                MaterialTheme.colorScheme.surfaceContainerHighest,
-                                CircleShape,
-                            )
-                            .clickable { change(preset.ambient) }
-                            .padding(start = 16.dp, end = 6.dp, top = 8.dp, bottom = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        Text(preset.name, style = MaterialTheme.typography.labelLarge)
-                        Text(
-                            "✕",
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier
-                                .clickable { store.deletePreset(preset) }
-                                .padding(horizontal = 6.dp),
-                        )
+            presets.forEach { preset ->
+                Row(Modifier.fillMaxWidth().clickable { change(preset.ambient) },
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Gap)) {
+                    Box(Modifier.width(80.dp)) { PreviewBand(preset.ambient, 28, false) }
+                    Text(preset.name, Modifier.weight(1f))
+                    androidx.compose.material3.IconButton({ store.deletePreset(preset) }) {
+                        androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Rounded.DeleteOutline,
+                            stringResource(R.string.common_delete))
                     }
                 }
             }
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            FilledTonalButton(
-                onClick = { name = ""; naming = true },
-                modifier = Modifier.weight(1f),
-            ) { ButtonLabel(stringResource(R.string.common_save)) }
-            FilledTonalButton(
-                onClick = { shareText(ctx, store.exportPresets()) },
-                enabled = presets.isNotEmpty(),
-                modifier = Modifier.weight(1f),
-            ) { ButtonLabel(stringResource(R.string.style_export)) }
-            FilledTonalButton(
-                onClick = { importText = ""; importing = true },
-                modifier = Modifier.weight(1f),
-            ) { ButtonLabel(stringResource(R.string.style_import)) }
+        androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(Gap)) {
+            FilledTonalButton({ name = ""; naming = true }) { Text(stringResource(R.string.save_look)) }
+            TextButton({ shareText(ctx, store.exportPresets()) }, enabled = presets.isNotEmpty()) {
+                Text(stringResource(R.string.style_export))
+            }
+            TextButton({ importText = ""; importing = true }) { Text(stringResource(R.string.style_import)) }
         }
     }
 
@@ -344,59 +285,4 @@ private fun shareText(ctx: android.content.Context, text: String) {
     ctx.startActivity(
         android.content.Intent.createChooser(send, ctx.getString(R.string.style_export_chooser))
     )
-}
-
-/** Scrolling pattern picker whose selection animates in colour and size. */
-@Composable
-fun PatternCarousel(
-    selected: Pattern,
-    options: List<Pattern>,
-    onSelect: (Pattern) -> Unit,
-) {
-    val haptics = LocalHapticFeedback.current
-    val listState = rememberLazyListState()
-
-    // keep the current pattern on screen, including when it is restored from settings
-    LaunchedEffect(selected, options) {
-        val index = options.indexOf(selected)
-        if (index >= 0) listState.animateScrollToItem(index, scrollOffset = -120)
-    }
-
-    LazyRow(
-        state = listState,
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        items(options, key = { it.key }) { p ->
-            val isSelected = p == selected
-            val bg by animateColorAsState(
-                if (isSelected) MaterialTheme.colorScheme.primary
-                else MaterialTheme.colorScheme.surfaceContainerHighest,
-                label = "chipBg",
-            )
-            val fg by animateColorAsState(
-                if (isSelected) MaterialTheme.colorScheme.onPrimary
-                else MaterialTheme.colorScheme.onSurfaceVariant,
-                label = "chipFg",
-            )
-            val scale by animateFloatAsState(
-                if (isSelected) 1.04f else 1f,
-                spring(dampingRatio = 0.4f, stiffness = Spring.StiffnessMedium),
-                label = "chipScale",
-            )
-            Column(
-                Modifier
-                    .scale(scale)
-                    .background(bg, CircleShape)
-                    .clickable {
-                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                        onSelect(p)
-                    }
-                    .padding(horizontal = 18.dp, vertical = 11.dp),
-            ) {
-                LedStrip(p, Ambient(pattern = p), Modifier.width(78.dp), heightDp = 18, animate = isSelected)
-                Text(stringResource(p.labelRes), style = MaterialTheme.typography.labelLarge, color = fg)
-            }
-        }
-    }
 }

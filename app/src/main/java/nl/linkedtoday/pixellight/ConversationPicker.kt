@@ -20,11 +20,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -173,13 +172,13 @@ fun RuleScopeDialog(appLabel: String, onDismiss: () -> Unit, onPick: (RuleScope)
                 ScopeRow(
                     icon = Icons.Rounded.Apps,
                     title = stringResource(R.string.chat_scope_whole_app, appLabel),
-                    subtitle = stringResource(R.string.chat_scope_whole_app_hint),
+
                     onClick = { onPick(RuleScope.WHOLE_APP) },
                 )
                 ScopeRow(
                     icon = Icons.Rounded.Person,
                     title = stringResource(R.string.chat_scope_one_chat),
-                    subtitle = stringResource(R.string.chat_scope_one_chat_hint),
+
                     onClick = { onPick(RuleScope.ONE_CHAT) },
                 )
             }
@@ -191,7 +190,6 @@ fun RuleScopeDialog(appLabel: String, onDismiss: () -> Unit, onPick: (RuleScope)
 private fun ScopeRow(
     icon: ImageVector,
     title: String,
-    subtitle: String,
     onClick: () -> Unit,
 ) {
     Row(
@@ -207,7 +205,6 @@ private fun ScopeRow(
         }
         Column {
             Text(title, style = MaterialTheme.typography.bodyLarge)
-            Caption(subtitle)
         }
     }
 }
@@ -347,127 +344,113 @@ fun ConversationPickerDialog(
         }
     }
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        shape = MaterialTheme.shapes.extraLarge,
-        confirmButton = {
-            TextButton(onClick = onDismiss) { ButtonLabel(stringResource(R.string.common_cancel)) }
-        },
-        title = { Text(stringResource(R.string.chat_picker_title)) },
-        text = {
-            // One LazyColumn for everything: it is the only scroller here, which keeps the sections
-            // and the list of chats out of the nested-scrolling trap.
-            LazyColumn(
-                Modifier.heightIn(max = 460.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                item {
-                    Caption(stringResource(R.string.chat_picker_intro, appLabel))
-                }
+    FullPage(stringResource(R.string.chat_picker_title), onDismiss) {
+        LazyColumn(
+            Modifier.fillMaxSize().padding(horizontal = Gutter),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            item {
+            }
 
-                item {
-                    AnimatedVisibility(
-                        // The missing-access warning shares this slot, and it shows without anything
-                        // having been armed: no rule of any kind fires without notification access,
-                        // so a picker that quietly offers to build one is misleading from the start.
-                        visible = captured != null || waiting || !notifAccess,
-                        enter = fadeIn(tween(200)) +
-                            slideInVertically(spring(dampingRatio = Spring.DampingRatioLowBouncy)) { it / 4 } +
-                            scaleIn(tween(220), initialScale = 0.97f),
-                        exit = fadeOut(tween(140)),
+            item {
+                AnimatedVisibility(
+                    // The missing-access warning shares this slot, and it shows without anything
+                    // having been armed: no rule of any kind fires without notification access,
+                    // so a picker that quietly offers to build one is misleading from the start.
+                    visible = captured != null || waiting || !notifAccess,
+                    enter = fadeIn(tween(200)) +
+                        slideInVertically(spring(dampingRatio = Spring.DampingRatioLowBouncy)) { it / 4 } +
+                        scaleIn(tween(220), initialScale = 0.97f),
+                    exit = fadeOut(tween(140)),
+                ) {
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .background(
+                                MaterialTheme.colorScheme.surfaceContainerHighest,
+                                MaterialTheme.shapes.medium,
+                            )
+                            .padding(14.dp)
                     ) {
-                        Box(
-                            Modifier
-                                .fillMaxWidth()
-                                .background(
-                                    MaterialTheme.colorScheme.surfaceContainerHighest,
-                                    MaterialTheme.shapes.medium,
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            // A capture leads even when access has since gone: it was read from
+                            // a real notification, so it is still the right chat to offer.
+                            if (showCapture) {
+                                CapturedBlock(
+                                    ref = lastCaptured,
+                                    onUse = {
+                                        val ref = lastCaptured
+                                        store.clearLearned()
+                                        if (ref != null) accept(ref, rememberCapture = true)
+                                    },
+                                    onAgain = {
+                                        store.clearLearned()
+                                        armLearning()
+                                    },
                                 )
-                                .padding(14.dp)
-                        ) {
-                            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                // A capture leads even when access has since gone: it was read from
-                                // a real notification, so it is still the right chat to offer.
-                                if (showCapture) {
-                                    CapturedBlock(
-                                        ref = lastCaptured,
-                                        onUse = {
-                                            val ref = lastCaptured
-                                            store.clearLearned()
-                                            if (ref != null) accept(ref, rememberCapture = true)
-                                        },
-                                        onAgain = {
-                                            store.clearLearned()
-                                            armLearning()
-                                        },
-                                    )
-                                } else if (!notifAccess) {
-                                    NoAccessBlock(
-                                        onOpenSettings = {
-                                            ctx.startActivity(
-                                                Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
-                                            )
-                                        },
-                                        // An armed wait is left armed on purpose. It costs nothing
-                                        // while access is missing, and granting access makes it work
-                                        // straight away rather than asking for another tap — so the
-                                        // only reason to stand it down is that the user says so.
-                                        onStop = if (waiting) ({ store.stopLearning() }) else null,
-                                    )
-                                } else {
-                                    WaitingBlock(
-                                        appLabel = appLabel,
-                                        onStop = { store.stopLearning() },
-                                    )
-                                }
+                            } else if (!notifAccess) {
+                                NoAccessBlock(
+                                    onOpenSettings = {
+                                        ctx.startActivity(
+                                            Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
+                                        )
+                                    },
+                                    // An armed wait is left armed on purpose. It costs nothing
+                                    // while access is missing, and granting access makes it work
+                                    // straight away rather than asking for another tap — so the
+                                    // only reason to stand it down is that the user says so.
+                                    onStop = if (waiting) ({ store.stopLearning() }) else null,
+                                )
+                            } else {
+                                WaitingBlock(
+                                    appLabel = appLabel,
+                                    onStop = { store.stopLearning() },
+                                )
                             }
                         }
                     }
                 }
+            }
 
-                // With nothing learned yet the list would be an empty space where the main path
-                // should be, so the two paths that work from cold lead instead.
-                if (chats.isEmpty()) {
-                    item {
-                        PickerActions(
-                            waiting = waiting,
-                            onLearn = armLearning,
-                            onContacts = { pickContact.launch(null) },
-                        )
-                    }
-                    item {
-                        Caption(stringResource(R.string.chat_no_chats_yet, appLabel))
-                    }
-                } else {
-                    item { Caption(stringResource(R.string.chat_seen_list_header)) }
-                    // No item keys: two chats can share a name with no id between them, and a
-                    // duplicate key is a crash rather than a cosmetic problem.
-                    items(chats) { chat ->
-                        ConversationRow(chat) { accept(chat) }
-                    }
-                    item {
-                        PickerActions(
-                            waiting = waiting,
-                            onLearn = armLearning,
-                            onContacts = { pickContact.launch(null) },
-                        )
-                    }
+            // With nothing learned yet the list would be an empty space where the main path
+            // should be, so the two paths that work from cold lead instead.
+            if (chats.isEmpty()) {
+                item {
+                    PickerActions(
+                        waiting = waiting,
+                        onLearn = armLearning,
+                        onContacts = { pickContact.launch(null) },
+                    )
                 }
-
-                if (contactFailed) {
-                    item {
-                        Caption(stringResource(R.string.chat_contact_no_name))
-                    }
+                item {
+                    Caption(stringResource(R.string.chat_no_chats_yet, appLabel))
                 }
-
-                if (unusable) {
-                    item {
-                        Caption(stringResource(R.string.chat_unusable))
-                    }
+            } else {
+                item { Caption(stringResource(R.string.chat_seen_list_header)) }
+                // No item keys: two chats can share a name with no id between them, and a
+                // duplicate key is a crash rather than a cosmetic problem.
+                items(chats) { chat ->
+                    ConversationRow(chat) { accept(chat) }
+                }
+                item {
+                    PickerActions(
+                        waiting = waiting,
+                        onLearn = armLearning,
+                        onContacts = { pickContact.launch(null) },
+                    )
                 }
             }
-        },
-    )
+
+            if (contactFailed) {
+                item {
+                    Caption(stringResource(R.string.chat_contact_no_name))
+                }
+            }
+
+            if (unusable) item { Caption(stringResource(R.string.chat_unusable)) }
+            item { Spacer(Modifier.height(20.dp)) }
+        }
+    }
 }
 
 /** The two paths that do not need the learned list: wait for a message, or pick a contact. */
@@ -477,7 +460,6 @@ private fun PickerActions(waiting: Boolean, onLearn: () -> Unit, onContacts: () 
         Button(onClick = onLearn, enabled = !waiting, modifier = Modifier.fillMaxWidth()) {
             ButtonLabel(stringResource(R.string.chat_learn_next))
         }
-        Caption(stringResource(R.string.chat_learn_next_hint))
         FilledTonalButton(onClick = onContacts, modifier = Modifier.fillMaxWidth()) {
             Icon(Icons.Rounded.Contacts, contentDescription = null)
             Spacer(Modifier.width(8.dp))
@@ -503,7 +485,6 @@ private fun NoAccessBlock(onOpenSettings: () -> Unit, onStop: (() -> Unit)?) {
         stringResource(R.string.chat_no_access_title),
         style = MaterialTheme.typography.bodyLarge,
     )
-    Caption(stringResource(R.string.chat_no_access_body))
     Button(onClick = onOpenSettings, modifier = Modifier.fillMaxWidth()) {
         ButtonLabel(stringResource(R.string.chat_open_notification_access))
     }

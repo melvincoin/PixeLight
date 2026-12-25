@@ -28,25 +28,19 @@
 
     <!-- The screen itself -->
     <!-- "Per-app rules" -->
-    <string name="rules_section_title">アプリ別ルール</string>
     <!-- "Choose an app, then what HiLight does when it notifies you — or while it is open." -->
-    <string name="rules_intro_apps">アプリを選び、そのアプリから通知が届いたとき、またはアプリ表示中に PixeLight が何をするかを設定します。</string>
     <!-- "Messaging apps go one step further: a colour for a single contact or chat." -->
-    <string name="rules_intro_messaging">メッセージアプリではもう一歩進んで、特定の連絡先やチャットだけに色を設定できます。</string>
     <!-- "Add app rule" -->
-    <string name="rules_add">アプリ別ルールを追加</string>
+    <string name="rules_add">新規ルール</string>
 
     <!-- One rule card. The summary line is "pattern · when it fires". The short trigger phrases are
          lower case in English and capitalised in the editor's selector; Japanese has no case, so the
          short pair is simply the shorter rendering of the same two words. -->
     <!-- "%1$s · %2$s" -->
-    <string name="rules_card_summary">%1$s · %2$s</string>
     <!-- "Random colour" — the same wording as pattern_random, which the summary line sits beside -->
-    <string name="rules_random_colour">ランダムな色</string>
+    <string name="rules_random_colour">ランダム</string>
     <!-- "on notification" -->
-    <string name="rules_trigger_notification_short">通知時</string>
     <!-- "while open" -->
-    <string name="rules_trigger_foreground_short">表示中</string>
 
     <!-- "Matched", not "fired": 一致 is the rule recognising the notification, and it is recorded even
          when a guard swallowed the light. %1$s is a relative stamp from the chat_ago_* forms below. -->
@@ -58,7 +52,6 @@
     <!-- Said of a rule that also covers what the person says in groups, beside their own chat. A pill,
          so it is the shortest faithful rendering. -->
     <!-- "Groups too" -->
-    <string name="rules_badge_groups_too">グループも</string>
 
     <!-- The app picker. "Any app" is HiLight's own name for the catch-all, so すべてのアプリ rather
          than 任意のアプリ, which would collide with 任意 as used for "optional". -->
@@ -73,9 +66,7 @@
 
     <!-- The editor. %1$s is the app, %2$s the chat. The › is punctuation and stays. -->
     <!-- "%1$s › %2$s" -->
-    <string name="rules_editor_title_chat">%1$s › %2$s</string>
     <!-- "Per-chat rules fire on notifications." -->
-    <string name="rules_per_chat_notifications_only">連絡先別ルールは通知時に発動します。</string>
     <!-- "On notification" -->
     <string name="rules_trigger_notification">通知時</string>
     <!-- "While open" — the same wording setup_usage_body quotes as 「アプリ表示中」ルール -->
@@ -84,25 +75,23 @@
     <!-- "This app already has notification and while-open rules." -->
     <string name="rules_both_triggers_exist">このアプリには通知時と表示中のルールがすでにあります。</string>
     <!-- "Copy settings to another app" -->
-    <string name="rules_copy_settings">別のアプリに設定をコピー</string>
+    <string name="rules_copy_settings">アプリにコピー</string>
     <!-- "Random colour each time" -->
-    <string name="rules_random_colour_each_time">毎回ランダムな色</string>
     <!-- "This chat is a group, so anything posted in it fires the rule." -->
     <string name="rules_chat_is_group">このチャットはグループのため、ここでの投稿すべてでルールが発動します。</string>
     <!-- "Also when they post in a group" — a toggle label beside a switch, so the subject is carried
          by the hint below rather than spelled out here -->
-    <string name="rules_include_groups">グループでの発言も対象にする</string>
+    <string name="rules_include_groups">グループを含む</string>
     <!-- "Left off, only their own chat lights this colour, so the group chatter they are part of stays
          dark." -->
-    <string name="rules_include_groups_hint">オフの場合、個別チャットだけが点灯し、グループチャットは点灯しません。</string>
     <!-- "Only if it mentions (optional)" — the field's own label, so 「この語」 is the word typed into it -->
-    <string name="rules_keyword_label">この語を含む場合のみ（任意）</string>
+    <string name="rules_keyword_label">本文に含む</string>
     <!-- "Only when the screen is off" -->
-    <string name="rules_only_screen_off">画面消灯時のみ</string>
+    <string name="rules_only_screen_off">画面オフ時のみ</string>
     <!-- "Only when the phone is face down" -->
-    <string name="rules_only_face_down">端末を伏せたときのみ</string>
+    <string name="rules_only_face_down">伏せた時のみ</string>
     <!-- "Time per cycle" -->
-    <string name="rules_time_per_cycle">1 周期の時間</string>
+    <string name="rules_time_per_cycle">周期</string>
     <!-- "Brightness" -->
     <string name="rules_brightness">明るさ</string>
     <!-- "Test on the LEDs" -->
@@ -139,40 +128,36 @@
         card, where the id's stability is the news; here the surviving-a-rename clause says it instead.
     -->
     <!-- "Matched by chat id, which survives the chat being renamed." -->
-    <string name="rules_match_by_id">チャット ID で一致するため、チャットの名前が変わっても一致し続けます。</string>
+    <string name="rules_match_by_id">会話 ID で照合</string>
     <!-- "The stored chat id is dropped when you save, and a fresh one is learned the next time that
          chat messages." -->
     <string name="rules_match_id_dropped">保存するとチャット ID を削除し、次のメッセージで新しい ID を取得します。</string>
     <!-- "Matched by name, so renaming the chat in %1$s can stop it matching." -->
-    <string name="rules_match_by_name">名前で一致するため、%1$s でチャットの名前を変更すると一致しなくなることがあります。</string>
+    <string name="rules_match_by_name">%1$s で名前を照合</string>
     <!-- "Re-learn this chat" -->
     <string name="rules_relearn_chat">このチャットを再取得</string>
     <!-- "Forgets the stored chat id and matches on the name instead, taking up the new id the next time
          that chat messages — the repair for an id changed by a reinstall or a restored backup." -->
-    <string name="rules_relearn_hint">再インストールや復元でチャット ID が変わったときに使います。</string>
 
     <!-- Whole app or one chat, asked before the editor opens. %1$s is the app. -->
     <!-- "What should this rule cover?" -->
-    <string name="chat_scope_title">このルールは何を対象にしますか</string>
+    <string name="chat_scope_title">適用先</string>
     <!-- "All notifications from %1$s" -->
-    <string name="chat_scope_whole_app">%1$s のすべての通知</string>
+    <string name="chat_scope_whole_app">%1$s 全体</string>
     <!-- "Any chat, any sender." -->
-    <string name="chat_scope_whole_app_hint">すべてのチャット、すべての送信者が対象です。</string>
     <!-- "One contact or chat" -->
-    <string name="chat_scope_one_chat">特定の連絡先またはチャット</string>
+    <string name="chat_scope_one_chat">連絡先または会話</string>
     <!-- "A colour for them alone, chosen from the chats HiLight has seen." -->
-    <string name="chat_scope_one_chat_hint">連絡先かチャットを一つ選びます。</string>
 
     <!-- The chat picker. %1$s is the app throughout. "Seen" is 検出した rather than 見た, and stays
          distinct from the setup screen's 記憶した, which is what the list does with them afterwards. -->
     <!-- "Choose a chat" -->
     <string name="chat_picker_title">チャットを選択</string>
     <!-- "Which chat in %1$s this rule watches." -->
-    <string name="chat_picker_intro">このルールが監視する %1$s のチャットを選びます。</string>
     <!-- "Chats HiLight has seen, newest first." -->
-    <string name="chat_seen_list_header">確認したチャットを新しい順に表示しています。</string>
+    <string name="chat_seen_list_header">保存済みの会話</string>
     <!-- "No chats to list yet: HiLight has not seen a message from %1$s." -->
-    <string name="chat_no_chats_yet">%1$s の確認済みチャットはありません。チャットか連絡先を選んでください。</string>
+    <string name="chat_no_chats_yet">%1$s の会話はまだありません</string>
     <!-- "Group" — a pill beside a chat name, so there is no shorter form to take -->
     <string name="chat_badge_group">グループ</string>
     <!-- "Last message %1$s" -->
@@ -180,15 +165,14 @@
 
     <!-- The two paths that work before anything has been learned -->
     <!-- "Learn the next message" -->
-    <string name="chat_learn_next">次のメッセージから取得</string>
+    <string name="chat_learn_next">次のメッセージを学習</string>
     <!-- "The surest way. The name comes from a real notification, so it is exactly what HiLight
          compares against later." -->
-    <string name="chat_learn_next_hint">送信者名かチャット名を含む次の通知を待ちます。</string>
     <!-- "Pick from contacts" -->
     <string name="chat_pick_contact">連絡先から選択</string>
     <!-- "Opens the system picker, so HiLight reads only the contact you tap and never your address
          book. If the app shows a different name for them, the rule can miss." -->
-    <string name="chat_pick_contact_hint">タップした連絡先だけを読み取りますが、アプリでの表示名が違うと一致しません。</string>
+    <string name="chat_pick_contact_hint">選択した名前のみ読み取ります。</string>
 
     <!-- Waiting for a message to arrive, and the chat that arrived. %1$s is the app, then the chat. -->
     <!-- "Listening" — a pill, and the sentence under it says what is being waited for -->
@@ -217,10 +201,9 @@
     <!-- "Not listening" -->
     <string name="chat_not_listening">待機できません</string>
     <!-- "HiLight cannot watch for the next message yet." -->
-    <string name="chat_no_access_title">PixeLight はまだ次のメッセージを待てません。</string>
+    <string name="chat_no_access_title">通知へのアクセスが必要</string>
     <!-- "Without notification access HiLight sees no notifications at all, and Android withdraws that
          access on its own once an app has gone unused for a while." -->
-    <string name="chat_no_access_body">通知へのアクセスがないと、PixeLight は通知を受け取れません。</string>
     <!-- "Open notification access" -->
     <string name="chat_open_notification_access">通知へのアクセスを開く</string>
 
@@ -301,13 +284,10 @@
     <string name="rules_backup_failed">バックアップに失敗したため、競合のない 1 MB 以下のルールファイルか確認してください。</string>
     <string name="rules_import_confirm">%1$d件のルールを読み込みますか？既存のルールは変更されません。同一のルールはスキップされ、競合がある場合は読み込みを中止します。有効状態と一致条件も復元されます。</string>
     <string name="rules_import_done">%1$d件を追加し、既存の%2$d件をスキップしました。</string>
-    <string name="rules_group">%1$s · %2$d件のルール</string>
     <string name="rules_move_up">上へ</string>
     <string name="rules_move_down">下へ</string>
-    <string name="rules_priority_hint">会話、キーワード、アプリ全体の順に一致し、同じ順位では上のルールが優先されます。</string>
-    <string name="rules_app_color">アプリアイコンの色を使う</string>
-    <string name="rules_app_color_hint">アプリのアイコンの色を使い、取得できない場合は保存した色を使います。</string>
+    <string name="rules_priority_hint">会話、キーワード、アプリの順で最初の一致を使用します。</string>
+    <string name="rules_app_color">アプリアイコン</string>
     <string name="rules_repeat_sleep_hint">スリープ中はリマインダーが遅れることがありますが、遅れた分をまとめて再生することはありません。</string>
     <string name="rules_repeat_pulse_hint" formatted="false">点灯が長いほど最短間隔も長くなり、80% 以上の時間は消灯します。</string>
-    <string name="rules_keyword_summary">テキストに含む: %1$s</string>
 </resources>

@@ -69,4 +69,54 @@ class StudioTest {
         assertTrue(visibleRules(all, "private", false).isEmpty())
         assertTrue(app.safeRepeatIntervalMs >= 5 * app.safeRepeatPulseMs)
     }
+
+    @Test fun changingTargetKeepsPriorityIdentityAndClearsPreviousChat() {
+        val old = AppRule("org.chat", "Messages", stableId = "rule-1", conversationKey = "chat-1",
+            conversationName = "Robin", includeGroups = true, pattern = Pattern.HEARTBEAT, durationMs = 10000)
+        val changed = old.retarget("org.calendar", "Calendar")
+        assertEquals(old.id, changed.id)
+        assertFalse(changed.isConversationRule)
+        assertFalse(changed.includeGroups)
+        assertEquals(old.effectiveLook(), changed.effectiveLook())
+        assertEquals(old.durationMs, changed.durationMs)
+        assertTrue(runCatching { old.retarget("org.calendar", "Calendar", ConversationRef("org.chat", "Robin")) }.isFailure)
+    }
+
+    @Test fun conversationSelectionUsesOnlyNotificationsAndPreservesSavedPreset() {
+        val look = Ambient(pattern = Pattern.GRADIENT, color = 0xffff4081.toInt(), secondColor = 0xff1199dd.toInt())
+        val original = AppRule("org.test", "Test", trigger = Trigger.FOREGROUND, stableId = "stable")
+        val edited = original.withLook(look).retarget("org.chat", "Messages", ConversationRef("org.chat", "Robin ❤️"))
+        assertEquals(Trigger.NOTIFICATION, edited.trigger)
+        val restored = RuleBackup.decode(RuleBackup.encode(listOf(edited))).single()
+        assertEquals(edited, restored)
+        assertEquals(look, restored.effectiveLook())
+        assertEquals(Trigger.FOREGROUND, original.trigger)
+    }
+
+    @Test fun groupAndTextFiltersKeepFirstMatchAndSeparateDuplicateIds() {
+        val first = AppRule("org.test", "Messages", stableId = "a", keyword = "urgent")
+        val second = first.copy(stableId = "b", enabled = false)
+        val all = listOf(first, second, AppRule("org.other", "Mail", stableId = "c"))
+        assertEquals(listOf(first, second), visibleRules(all, "MESS", false))
+        val copy = RuleBackup.decode(RuleBackup.encode(all))
+        val result = RuleBackup.merge(all, copy)
+        assertEquals(3, result.skipped)
+        assertEquals(all, result.rules)
+    }
+
+    @Test fun callerRulesRequireExactNameAndPhonePackage() {
+        val phone = AppRule(pkg = "dialer", label = "Phone", conversationName = "Ann ❤️")
+        val unrelated = listOf(
+            phone.copy(pkg = "chat"), phone.copy(pkg = AppRule.ANY_APP),
+            phone.copy(enabled = false), phone.copy(conversationIsGroup = true),
+            phone.copy(keyword = "word"), phone.copy(conversationName = null),
+            phone.copy(trigger = Trigger.FOREGROUND),
+        )
+        val candidates = callerRules(unrelated + phone + phone.copy(speedMs = 1200), "dialer")
+        assertEquals(2, candidates.size)
+        assertEquals(phone, matchingCaller(candidates, " ANN "))
+        for (invalid in listOf(null, "❤", "Joanne", "Ann B", "Unknown")) {
+            assertNull(matchingCaller(candidates, invalid))
+        }
+    }
 }

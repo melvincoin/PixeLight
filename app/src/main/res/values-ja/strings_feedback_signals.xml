@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="device_signals_title">端末の状態を光で通知</string>
-    <string name="device_signals_description">サイレントモードと着信には通知へのアクセスが必要で、サイレント時間と電池の制限も適用されます。</string>
-    <string name="device_signals_charging">充電状態の通知</string>
-    <string name="device_signals_gauge">代わりに電池残量を表示</string>
+    <string name="device_signals_description">着信とサイレント モードには通知へのアクセスが必要です。</string>
+    <string name="device_signals_charging">充電</string>
+    <string name="device_signals_gauge">残量を表示</string>
     <string name="device_signals_gauge_description">電源接続時と設定した充電残量に達したときに、8つのライトで電池残量を2秒間表示します。</string>
     <string name="device_signals_charging_description">充電中は15秒ごとに選んだスタイルで2秒間点灯し、設定した残量に達すると指定した色で点灯します。</string>
     <string name="device_signals_charging_style">充電中のスタイル</string>
